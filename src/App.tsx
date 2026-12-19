@@ -38,6 +38,7 @@ import {
   stopSpeaking,
 } from './utils/audioEngine';
 import { parseEnglishCommand } from './utils/commandParser';
+import { getVoiceClip } from './data/voiceClips';
 
 const DEFAULT_BOY_X = 50;
 const DEFAULT_BOY_Y = 93;
@@ -103,6 +104,7 @@ export function App() {
   >(null);
 
   const micSupported = useMemo(() => isSpeechRecognitionSupported(), []);
+  const speechRevision = useRef(0);
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const poseTimerRef = useRef<number | null>(null);
   const ffWaveTimerRef = useRef<number | null>(null);
@@ -215,14 +217,15 @@ export function App() {
 
   const boySpeak = useCallback(
     (shortBubble: string, spokenEnglish: string, clip?: string) => {
+      speechRevision.current += 1;
       setSpeechSpeaker('boy');
       setSpeechBubble(shortBubble);
       addLog('boy', spokenEnglish);
       setFirefighterTalking(false);
-      speakEnglish(spokenEnglish, {
+      return speakEnglish(spokenEnglish, {
         slow: stateRef.current.slowSpeech,
         pitch: 1.15,
-        clip,
+        clip: clip ?? getVoiceClip('boy', spokenEnglish),
         onStart: () => setIsTalking(true),
         onEnd: () => setIsTalking(false),
       });
@@ -232,6 +235,7 @@ export function App() {
 
   const firefighterSpeak = useCallback(
     (shortBubble: string, spokenEnglish: string, clip?: string) => {
+      speechRevision.current += 1;
       setSpeechSpeaker('firefighter');
       setSpeechBubble(shortBubble);
       addLog('firefighter', spokenEnglish);
@@ -245,7 +249,7 @@ export function App() {
       speakEnglish(spokenEnglish, {
         slow: stateRef.current.slowSpeech,
         pitch: 0.9,
-        clip,
+        clip: clip ?? getVoiceClip('firefighter', spokenEnglish),
         onStart: () => setFirefighterTalking(true),
         onEnd: () => setFirefighterTalking(false),
       });
@@ -301,10 +305,11 @@ export function App() {
         if (stateRef.current.stationId !== stationForBay) return;
         setShutterStates((prev) => ({ ...prev, [bay.id]: 'opening' }));
         playSfx('shutter', stateRef.current.sfxEnabled);
-        boySpeak(
+        const rollingSpeech = boySpeak(
           'Shutter opening!',
           'Ooh! Look! The shutter is rolling up! What is inside?'
         );
+        const rollingRevision = speechRevision.current;
 
         // Complete opening after exactly 3.0 seconds!
         const finishTimer = window.setTimeout(() => {
@@ -313,14 +318,20 @@ export function App() {
           playSfx('chime', stateRef.current.sfxEnabled);
           unlockBadge('shutter');
           triggerTemporaryPose('jumping', 1200, 'idle');
-          if (stateRef.current.characterId === 'taebin' && bay.category === 'ambulance') {
-            boySpeak('I can see an ambulance!', 'Look! The shutter is opening. I can see an ambulance!', TAEBIN_AMBULANCE_AUDIO);
-          } else {
-            boySpeak(
-              `Wow! ${vInfo.nameKo}!`,
-              `Ta-da! It is a ${vInfo.nameEn}! ${vInfo.shortDescEn}`
-            );
-          }
+          // Let the door finish on schedule, but do not interrupt the opening line.
+          void rollingSpeech.then(() => {
+            if (speechRevision.current !== rollingRevision ||
+                stateRef.current.stationId !== stationForBay ||
+                stateRef.current.view !== 'courtyard') return;
+            if (stateRef.current.characterId === 'taebin' && bay.category === 'ambulance') {
+              boySpeak('I can see an ambulance!', 'Look! The shutter is opening. I can see an ambulance!', TAEBIN_AMBULANCE_AUDIO);
+            } else {
+              boySpeak(
+                `Wow! ${vInfo.nameKo}!`,
+                `Ta-da! It is a ${vInfo.nameEn}! ${vInfo.shortDescEn}`
+              );
+            }
+          });
         }, SHUTTER_OPEN_DURATION_MS);
 
         shutterTimersRef.current.push(finishTimer);
@@ -946,6 +957,7 @@ export function App() {
       return;
     }
 
+    speechRevision.current += 1;
     stopSpeaking();
     setIsTalking(false);
     setFirefighterTalking(false);
@@ -1026,6 +1038,7 @@ export function App() {
   // Cleanup timers & speech on unmount
   useEffect(() => {
     return () => {
+      speechRevision.current += 1;
       stopSpeaking();
       recognitionRef.current?.abort();
       clearShutterTimers();
@@ -1074,7 +1087,9 @@ export function App() {
 
   const handleListenExample = useCallback((phrase: string) => {
     playSfx('pop', stateRef.current.sfxEnabled);
+    speechRevision.current += 1;
     speakEnglish(phrase, {
+      clip: getVoiceClip('coach', phrase),
       slow: true,
       pitch: 1.12,
       onStart: () => setIsTalking(true),
