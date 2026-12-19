@@ -371,7 +371,10 @@ function selectEnglishVoice(): SpeechSynthesisVoice | null {
   );
 }
 
+let stopActiveSpeechClip: (() => void) | null = null;
+
 export interface SpeakOptions {
+  clip?: string;
   slow?: boolean;
   pitch?: number;
   onStart?: () => void;
@@ -379,6 +382,7 @@ export interface SpeakOptions {
 }
 
 export function stopSpeaking(): void {
+  stopActiveSpeechClip?.();
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
@@ -388,6 +392,40 @@ export function speakEnglish(
   text: string,
   options: SpeakOptions = {}
 ): Promise<void> {
+  stopSpeaking();
+  if (options.clip && typeof Audio !== 'undefined') {
+    return new Promise((resolve) => {
+      const audio = new Audio(options.clip);
+      audio.playbackRate = options.slow ? 0.84 : 1;
+      let settled = false;
+      const clear = () => {
+        if (settled) return false;
+        settled = true;
+        if (stopActiveSpeechClip === stop) stopActiveSpeechClip = null;
+        audio.onplaying = audio.onended = audio.onerror = null;
+        return true;
+      };
+      const done = () => {
+        if (!clear()) return;
+        options.onEnd?.();
+        resolve();
+      };
+      const stop = () => {
+        audio.pause();
+        done();
+      };
+      const fallback = () => {
+        if (!clear()) return;
+        audio.pause();
+        void speakEnglish(text, { ...options, clip: undefined }).then(resolve);
+      };
+      stopActiveSpeechClip = stop;
+      audio.onplaying = () => options.onStart?.();
+      audio.onended = done;
+      audio.onerror = fallback;
+      void audio.play().catch(fallback);
+    });
+  }
   return new Promise((resolve) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       options.onEnd?.();
@@ -395,7 +433,6 @@ export function speakEnglish(
       return;
     }
 
-    window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
     utterance.rate = options.slow ? 0.8 : 0.95;

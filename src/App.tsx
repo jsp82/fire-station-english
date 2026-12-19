@@ -42,6 +42,8 @@ import { parseEnglishCommand } from './utils/commandParser';
 const DEFAULT_BOY_X = 50;
 const DEFAULT_BOY_Y = 93;
 const SHUTTER_OPEN_DURATION_MS = 3000; // Exactly 3 seconds rolling up!
+const HYUNBIN_WELCOME_AUDIO = `${import.meta.env.BASE_URL}assets/voices/hyunbin-welcome.mp3`;
+const TAEBIN_AMBULANCE_AUDIO = `${import.meta.env.BASE_URL}assets/voices/taebin-ambulance.mp3`;
 
 function makeClosedShutters(stationId: StationId): Record<string, ShutterState> {
   const map: Record<string, ShutterState> = {};
@@ -210,7 +212,7 @@ export function App() {
   }, []);
 
   const boySpeak = useCallback(
-    (shortBubble: string, spokenEnglish: string) => {
+    (shortBubble: string, spokenEnglish: string, clip?: string) => {
       setSpeechSpeaker('boy');
       setSpeechBubble(shortBubble);
       addLog('boy', spokenEnglish);
@@ -218,6 +220,7 @@ export function App() {
       speakEnglish(spokenEnglish, {
         slow: stateRef.current.slowSpeech,
         pitch: 1.15,
+        clip,
         onStart: () => setIsTalking(true),
         onEnd: () => setIsTalking(false),
       });
@@ -307,10 +310,14 @@ export function App() {
           playSfx('chime', stateRef.current.sfxEnabled);
           unlockBadge('shutter');
           triggerTemporaryPose('jumping', 1200, 'idle');
-          boySpeak(
-            `Wow! ${vInfo.nameKo}!`,
-            `Ta-da! It is a ${vInfo.nameEn}! ${vInfo.shortDescEn}`
-          );
+          if (stateRef.current.characterId === 'taebin' && bay.category === 'ambulance') {
+            boySpeak('I can see an ambulance!', 'Look! The shutter is opening. I can see an ambulance!', TAEBIN_AMBULANCE_AUDIO);
+          } else {
+            boySpeak(
+              `Wow! ${vInfo.nameKo}!`,
+              `Ta-da! It is a ${vInfo.nameEn}! ${vInfo.shortDescEn}`
+            );
+          }
         }, SHUTTER_OPEN_DURATION_MS);
 
         shutterTimersRef.current.push(finishTimer);
@@ -1075,6 +1082,10 @@ export function App() {
     setStarted(true);
     playSfx('bell', sfxEnabled);
     triggerTemporaryPose('waving', 1800, 'idle');
+    if (characterId === 'hyunbin') {
+      boySpeak("Let's go to the fire truck!", "Hi! Come with me. Let's go to the fire truck!", HYUNBIN_WELCOME_AUDIO);
+      return;
+    }
     boySpeak(
       `Hi! I am ${character.nameEn}!`,
       `Hi! I am ${character.nameEn}! Welcome to Siheung City Hall Fire Station! All four shutters are closed. Speak in English to walk closer and watch them open!`
