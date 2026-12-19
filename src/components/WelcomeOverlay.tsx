@@ -19,7 +19,7 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     <div className="welcome-overlay">
       <div className="welcome-card">
         <div className="welcome-art-banner">
-          <img src="/assets/station-siheung.jpg" alt="시흥시청소방서" />
+          <img src={`${import.meta.env.BASE_URL}assets/station-siheung.jpg`} alt="시흥시청소방서" />
           <div className="welcome-tag">
             🇰🇷 5개 소방서 · 셔터 문 열림 체험 · 소방차 3종 · 구급차 3종
           </div>

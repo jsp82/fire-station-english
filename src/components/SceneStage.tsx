@@ -137,8 +137,8 @@ export const SceneStage: React.FC<SceneStageProps> = ({
         <img
           src={
             view === 'inside-firetruck'
-              ? '/assets/inside-firetruck.jpg'
-              : '/assets/inside-ambulance.jpg'
+              ? `${import.meta.env.BASE_URL}assets/inside-firetruck.jpg`
+              : `${import.meta.env.BASE_URL}assets/inside-ambulance.jpg`
           }
           alt={station.nameEn}
           className="scene-bg-image"

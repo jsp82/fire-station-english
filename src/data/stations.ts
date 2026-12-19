@@ -21,7 +21,7 @@ export const CHARACTERS: Record<CharacterId, CharacterProfile> = {
     nameEn: 'Hyunbin',
     shirtLabelKo: '하늘색 옷',
     shirtColor: '#6BA7D6',
-    spriteSrc: '/assets/boy-hyunbin.png',
+    spriteSrc: `${import.meta.env.BASE_URL}assets/boy-hyunbin.png`,
   },
   taebin: {
     id: 'taebin',
@@ -29,7 +29,7 @@ export const CHARACTERS: Record<CharacterId, CharacterProfile> = {
     nameEn: 'Taebin',
     shirtLabelKo: '민트초록 옷',
     shirtColor: '#76C287',
-    spriteSrc: '/assets/boy-taebin.png',
+    spriteSrc: `${import.meta.env.BASE_URL}assets/boy-taebin.png`,
   },
 };
 
