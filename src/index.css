@@ -658,7 +658,18 @@ button {
   }
 }
 
-.boy-pose-waving .boy-sprite-frame {
+.boy-art-wave .boy-sprite-img {
+  position: absolute;
+  /* The animated sprite has padding for the hand arc; keep the body at its original scale. */
+  width: auto;
+  max-width: none;
+  height: calc(100% * 930 / 913);
+  left: 50%;
+  bottom: calc(-100% * 9 / 913);
+  transform: translateX(-50%);
+}
+
+.boy-pose-waving:not(.boy-art-wave) .boy-sprite-frame {
   animation: boyWaveRock 0.45s ease-in-out infinite;
 }
 

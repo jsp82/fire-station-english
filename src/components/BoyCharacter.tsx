@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BoyPose, CharacterProfile } from '../types/game';
+
+const HYUNBIN_WAVE_SRC = `${import.meta.env.BASE_URL}assets/boy-hyunbin-wave.webp`;
 
 interface BoyCharacterProps {
   character: CharacterProfile;
@@ -26,13 +28,19 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
   const isRiding = pose === 'riding';
   const isSpraying = pose === 'spraying';
   const isListening = pose === 'listening';
+  const isHyunbin = character.id === 'hyunbin';
+  const usesWaveSprite = isHyunbin && pose === 'waving';
+
+  useEffect(() => {
+    if (isHyunbin) new Image().src = HYUNBIN_WAVE_SRC;
+  }, [isHyunbin]);
 
   // The base painted sprite faces slightly right; flip when walking/facing left
   const flipX = facing === 'left' ? -1 : 1;
 
   return (
     <div
-      className={`boy-root boy-pose-${pose} ${isTalking ? 'boy-is-talking' : ''}`}
+      className={`boy-root boy-pose-${pose} ${usesWaveSprite ? 'boy-art-wave' : ''} ${isTalking ? 'boy-is-talking' : ''}`}
       style={{
         transform: `scale(${scale})`,
       }}
@@ -49,7 +57,8 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
       >
         <div className="boy-sprite-frame">
           <img
-            src={character.spriteSrc}
+            key={usesWaveSprite ? 'wave' : 'still'}
+            src={usesWaveSprite ? HYUNBIN_WAVE_SRC : character.spriteSrc}
             alt={character.nameKo}
             className={`boy-sprite-img ${isRiding ? 'riding-crop' : ''}`}
             draggable={false}

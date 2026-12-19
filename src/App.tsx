@@ -32,6 +32,8 @@ import {
   createEnglishRecognizer,
   isSpeechRecognitionSupported,
   playSfx,
+  SIREN_DURATION_MS,
+  stopSiren,
   speakEnglish,
   stopSpeaking,
 } from './utils/audioEngine';
@@ -738,6 +740,7 @@ export function App() {
         }
 
         case 'exit_vehicle':
+          stopSiren();
           playSfx('door', sfxOn);
           setView('courtyard');
           setZone('center');
@@ -749,7 +752,7 @@ export function App() {
 
         case 'turn_on_siren':
           playSfx('siren', sfxOn);
-          triggerEffect({ type: 'siren' }, 2800);
+          triggerEffect({ type: 'siren' }, SIREN_DURATION_MS);
           unlockBadge('siren');
           boySpeak('Wee-woo! Siren on!', 'Wee-woo! Wee-woo! The siren lights are flashing!');
           return;
@@ -1103,7 +1106,10 @@ export function App() {
         onSelectCharacter={handleSelectCharacter}
         onToggleSlowSpeech={() => setSlowSpeech((s) => !s)}
         onToggleKoreanHint={() => setShowKoreanHint((k) => !k)}
-        onToggleSfx={() => setSfxEnabled((s) => !s)}
+        onToggleSfx={() => {
+          if (sfxEnabled) stopSiren();
+          setSfxEnabled(!sfxEnabled);
+        }}
         onOpenPassport={() => setActiveModal('passport')}
         onOpenPhrasebook={() => setActiveModal('phrasebook')}
       />

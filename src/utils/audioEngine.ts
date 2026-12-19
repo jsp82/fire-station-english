@@ -15,7 +15,15 @@ export type SfxType =
   | 'radio'
   | 'shutter';
 
+export const SIREN_DURATION_MS = 7200;
+
 let audioCtx: AudioContext | null = null;
+let stopPlayingSiren: (() => void) | null = null;
+
+export function stopSiren(): void {
+  stopPlayingSiren?.();
+  stopPlayingSiren = null;
+}
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -77,30 +85,45 @@ export function playSfx(type: SfxType, enabled = true): void {
     }
 
     case 'siren': {
+      stopSiren();
+      const duration = SIREN_DURATION_MS / 1000;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sawtooth';
       const filter = ctx.createBiquadFilter();
+      osc.type = 'sawtooth';
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.setValueAtTime(1450, now);
+      filter.Q.value = 0.45;
 
-      // Wee-woo-wee-woo!
-      osc.frequency.setValueAtTime(620, now);
-      osc.frequency.linearRampToValueAtTime(980, now + 0.38);
-      osc.frequency.linearRampToValueAtTime(600, now + 0.78);
-      osc.frequency.linearRampToValueAtTime(980, now + 1.18);
-      osc.frequency.linearRampToValueAtTime(600, now + 1.58);
-
+      // A slow wail with rounded rises and falls, rather than a short alarm chirp.
+      const sweep = Float32Array.from({ length: 145 }, (_, i) => {
+        const t = duration * i / 144;
+        return 480 + 450 * (1 - Math.cos(2 * Math.PI * t / 2.4)) / 2;
+      });
+      osc.frequency.setValueCurveAtTime(sweep, now, duration);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.11, now + 0.08);
-      gain.gain.setValueAtTime(0.11, now + 1.45);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+      gain.gain.exponentialRampToValueAtTime(0.075, now + 0.28);
+      gain.gain.setValueAtTime(0.075, now + duration - 0.6);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
+      const stopEarly = () => {
+        const stopAt = ctx.currentTime;
+        gain.gain.cancelScheduledValues(stopAt);
+        gain.gain.setTargetAtTime(0.001, stopAt, 0.02);
+        osc.stop(stopAt + 0.08);
+      };
+      stopPlayingSiren = stopEarly;
+      osc.onended = () => {
+        if (stopPlayingSiren === stopEarly) stopPlayingSiren = null;
+        osc.disconnect();
+        filter.disconnect();
+        gain.disconnect();
+      };
       osc.start(now);
-      osc.stop(now + 1.7);
+      osc.stop(now + duration);
       break;
     }
 
