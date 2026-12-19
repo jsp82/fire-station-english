@@ -18,6 +18,7 @@ interface VoiceControlDockProps {
   currentFireTruckType: FireTruckType;
   currentAmbulanceType: AmbulanceType;
   examples: [SuggestedAction, SuggestedAction, SuggestedAction];
+  rescueMode?: boolean;
   isListening: boolean;
   micSupported: boolean;
   micError: string | null;
@@ -35,6 +36,7 @@ export const VoiceControlDock: React.FC<VoiceControlDockProps> = ({
   currentFireTruckType,
   currentAmbulanceType,
   examples,
+  rescueMode = false,
   isListening,
   micSupported,
   micError,
@@ -60,7 +62,7 @@ export const VoiceControlDock: React.FC<VoiceControlDockProps> = ({
   return (
     <section className="voice-dock" aria-label="English voice controls">
       {/* 3 Fire Truck Types + 3 Ambulance Types Strip (Req #3) */}
-      <div className="vehicle-showcase-strip">
+      {!rescueMode && <div className="vehicle-showcase-strip">
         <div className="vehicle-group">
           <span className="vg-label">🚒 소방차 3종</span>
           <div className="vg-pills">
@@ -104,14 +106,14 @@ export const VoiceControlDock: React.FC<VoiceControlDockProps> = ({
             })}
           </div>
         </div>
-      </div>
+      </div>}
 
       <div className="dock-header-row">
         <div className="dock-title">
           <span className="dock-badge">SAY IN ENGLISH</span>
           <h2>
-            Speak to move {character.nameKo}!{' '}
-            {showKoreanHint && (
+            {rescueMode ? 'Say “Spray water!”' : 'Speak to move ' + character.nameKo + '!'}{' '}
+            {showKoreanHint && !rescueMode && (
               <span className="dock-ko-sub">
                 (영어로 말해야 {character.nameKo} 캐릭터가 움직여요!)
               </span>
@@ -164,8 +166,8 @@ export const VoiceControlDock: React.FC<VoiceControlDockProps> = ({
         </div>
 
         {/* 3 Contextual Example Action Cards */}
-        <div className="examples-grid" role="list" aria-label="Three example actions">
-          {examples.map((item, idx) => {
+        <div className={rescueMode ? 'examples-grid rescue-example-grid' : 'examples-grid'} role="list" aria-label={rescueMode ? 'Rescue voice command' : 'Three example actions'}>
+          {(rescueMode ? [{ id: 'spray_water', english: 'Spray water!', korean: '물을 뿌려!', emoji: '💦', accent: 'blue' }] : examples).map((item, idx) => {
             const isHighlighted = highlightedActionId === item.id;
             return (
               <div

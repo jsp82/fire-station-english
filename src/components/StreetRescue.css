@@ -1,0 +1,45 @@
+.street-rescue { overflow: hidden; border-radius: 18px; background: #0f2841; color: #fef4d9; border: 1px solid #33556d; box-shadow: 0 12px 25px #11182724; }
+.rescue-top, .rescue-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px clamp(12px, 3vw, 24px); }
+.rescue-top h2 { margin: 1px 0 0; font-size: clamp(17px, 4vw, 26px); font-weight: 800; line-height: 1.18; color: #fef4d9; }
+.rescue-kicker { color: #86e2ef; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.rescue-top button, .rescue-footer button { border: 1px solid #81ccde; border-radius: 8px; padding: 8px 10px; min-height: 38px; background: #173c57; color: #fff; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; flex-shrink: 0; }
+.rescue-top button:focus-visible, .rescue-footer button:focus-visible, .street-rescue-launch:focus-visible { outline: 3px solid #ffd364; outline-offset: 3px; }
+.rescue-art { position: relative; overflow: hidden; background: #b2d6cb; }
+.rescue-art svg { display: block; width: 100%; max-height: 435px; }
+.rescue-location { position: absolute; top: 10px; left: 10px; padding: 5px 9px; border-radius: 8px; background: #102842e9; color: #fff; font-size: clamp(10px, 2.6vw, 14px); font-weight: 750; }
+.rescue-footer strong { color: #fff4c9; font-size: clamp(13px, 3.2vw, 18px); }
+.rescue-footer small { color: #c9e9f0; display: block; margin-top: 2px; }
+.rescue-count { padding: 4px 8px; border-radius: 8px; background: #28536a; color: #c6f6ff; white-space: nowrap; font-weight: 800; }
+.street-rescue[data-phase="ready"] .rescue-footer { background: #224661; }
+.street-rescue[data-phase="complete"] .rescue-footer { background: #1e584e; flex-wrap: wrap; }
+.street-rescue-launch { border: 1px solid #81ccde; border-radius: 10px; background: #183d59; color: #fff; padding: 11px 16px; font: inherit; font-weight: 800; width: 100%; margin: 7px 0; cursor: pointer; }
+.rescue-engine--moving { animation: rescue-drive 2.6s ease-out both; }
+.rescue-engine--moving .rescue-chassis { animation: rescue-bob .24s ease-in-out alternate infinite; }
+.rescue-wheel { transform-origin: 0 0; }
+.rescue-engine--moving .rescue-wheel { animation: rescue-spin .45s linear infinite; }
+.rescue-engine--moving .rescue-beacon { animation: rescue-beacon .5s alternate infinite; }
+.rescue-lanes--moving { animation: rescue-road .36s linear infinite; }
+.rescue-target--arrive { animation: rescue-target-in 2.6s ease-out both; }
+.rescue-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: rescue-flicker .4s ease-in-out alternate infinite; }
+.rescue-flame--out { animation: rescue-extinguish .92s ease-in forwards; }
+.rescue-water { animation: rescue-stream-in .17s ease-out both; }
+.rescue-splash-dashes { animation: rescue-drops .27s linear infinite; }
+.rescue-steam { animation: rescue-steam 1s ease-out both; }
+@keyframes rescue-drive { from { transform: translateX(-240px); } to { transform: translateX(0); } }
+@keyframes rescue-target-in { from { transform: translateX(190px); } to { transform: translateX(0); } }
+@keyframes rescue-bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes rescue-spin { to { transform: rotate(360deg); } }
+@keyframes rescue-beacon { from { opacity: .45; } to { opacity: 1; } }
+@keyframes rescue-road { to { transform: translateX(-128px); } }
+@keyframes rescue-flicker { from { transform: scale(.96,.89); } to { transform: scale(1.03,1.03); } }
+@keyframes rescue-extinguish { from { transform: scale(1); } to { transform: scale(.12,.02); opacity: 0; } }
+@keyframes rescue-stream-in { from { opacity: .35; } to { opacity: 1; } }
+@keyframes rescue-drops { to { stroke-dashoffset: -60; } }
+@keyframes rescue-steam { from { transform: translateY(13px); opacity: .15; } 48% { opacity: .6; } to { transform: translateY(-30px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .street-rescue *, .street-rescue *::before { animation: none !important; }
+  .rescue-flame--out, .rescue-steam { opacity: .35; }
+}
+
+
+.rescue-example-grid { grid-template-columns: minmax(0, 1fr); }

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PassportModal } from './components/PassportModal';
 import { SceneStage } from './components/SceneStage';
+import { StreetRescue, StreetRescueControls } from './components/StreetRescue';
 import { StationMapBar } from './components/StationMapBar';
 import { VoiceControlDock } from './components/VoiceControlDock';
 import { WelcomeOverlay } from './components/WelcomeOverlay';
@@ -58,6 +59,8 @@ function makeClosedShutters(stationId: StationId): Record<string, ShutterState> 
 
 export function App() {
   const [started, setStarted] = useState(false);
+  const [streetRescue, setStreetRescue] = useState(false);
+  const streetRescueRef = useRef<StreetRescueControls>(null);
   const [characterId, setCharacterId] = useState<CharacterId>('hyunbin');
   const [stationId, setStationId] = useState<StationId>('siheung');
   const [view, setView] = useState<SceneView>('courtyard');
@@ -344,6 +347,7 @@ export function App() {
 
   const switchStation = useCallback(
     (targetId: StationId, announce = true) => {
+      setStreetRescue(false);
       clearShutterTimers();
       const target = STATIONS[targetId];
       setStationId(targetId);
@@ -908,6 +912,12 @@ export function App() {
         zone: stateRef.current.zone,
       });
 
+      if (streetRescueRef.current) {
+        setHighlightedActionId('spray_water');
+        if (parsed?.action === 'spray_water') streetRescueRef.current.spray();
+        return;
+      }
+
       if (parsed) {
         playSfx('pop', stateRef.current.sfxEnabled);
         executeAction(parsed.action);
@@ -1097,6 +1107,10 @@ export function App() {
     });
   }, []);
 
+  const handleRescueSpray = useCallback(() => playSfx('water', stateRef.current.sfxEnabled), []);
+  const handleRescueClear = useCallback(() => playSfx('chime', stateRef.current.sfxEnabled), []);
+  const handleRescueExit = useCallback(() => { setStreetRescue(false); stopSpeaking(); }, []);
+
   const handleStartAdventure = () => {
     setStarted(true);
     playSfx('bell', sfxEnabled);
@@ -1129,7 +1143,7 @@ export function App() {
       )}
 
       {/* Top 5-Station Map, Character Switcher & Settings Bar */}
-      <StationMapBar
+      {!streetRescue && <StationMapBar
         currentStation={stationId}
         currentCharacter={characterId}
         visitedStations={visitedStations}
@@ -1148,14 +1162,16 @@ export function App() {
         }}
         onOpenPassport={() => setActiveModal('passport')}
         onOpenPhrasebook={() => setActiveModal('phrasebook')}
-      />
+      />}
 
       {/* Stamp Earned Celebration Toast */}
       {badgeToast && <div className="badge-toast">{badgeToast}</div>}
 
       {/* Main Interactive Storybook Stage */}
       <main className="main-stage-wrapper">
-        <SceneStage
+        {streetRescue ? (
+          <StreetRescue ref={streetRescueRef} onExit={handleRescueExit} korean={showKoreanHint} onSpray={handleRescueSpray} onClear={handleRescueClear} />
+        ) : <SceneStage
           station={station}
           character={character}
           view={view}
@@ -1178,7 +1194,16 @@ export function App() {
           onBayTap={handleBayTap}
           onLobbyTap={handleLobbyTap}
           onHoseTap={handleHoseTap}
-        />
+        />}
+        {!streetRescue && view === 'inside-firetruck' && (
+          <button className="street-rescue-launch" type="button" onClick={() => {
+            speechRevision.current += 1;
+            stopSpeaking();
+            stopSiren();
+            setHighlightedActionId(null);
+            setStreetRescue(true);
+          }}>Start Siheung Street Rescue{showKoreanHint && ' · 시흥 출동'}</button>
+        )}
 
         {/* Voice Control, 3+3 Vehicle Guide & 3 Contextual English Example Cards */}
         <VoiceControlDock
@@ -1186,6 +1211,7 @@ export function App() {
           currentFireTruckType={currentFireTruckType}
           currentAmbulanceType={currentAmbulanceType}
           examples={exampleActions}
+          rescueMode={streetRescue}
           isListening={isListening}
           micSupported={micSupported}
           micError={micError}
