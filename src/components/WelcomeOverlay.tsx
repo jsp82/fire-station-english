@@ -1,4 +1,5 @@
 import React from 'react';
+import { Volume2 } from 'lucide-react';
 import { CHARACTER_ORDER, CHARACTERS } from '../data/stations';
 import { CharacterId } from '../types/game';
 
@@ -6,12 +7,14 @@ interface WelcomeOverlayProps {
   selectedCharacterId: CharacterId;
   onSelectCharacter: (id: CharacterId) => void;
   onStart: () => void;
+  onListenWelcome: () => void;
 }
 
 export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
   selectedCharacterId,
   onSelectCharacter,
   onStart,
+  onListenWelcome,
 }) => {
   const selected = CHARACTERS[selectedCharacterId];
 
@@ -30,6 +33,10 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
           <p className="welcome-ko-title">
             시흥시청 · 목감 · 송도 · 대구달서 · 인천강서 소방서 영어 탐험
           </p>
+
+          <button type="button" className="welcome-listen-btn" onClick={onListenWelcome}>
+            <Volume2 size={17} aria-hidden="true" /> Listen to instructions
+          </button>
 
           <div className="welcome-char-picker">
             <p className="picker-label">

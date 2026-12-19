@@ -44,6 +44,8 @@ const DEFAULT_BOY_Y = 93;
 const SHUTTER_OPEN_DURATION_MS = 3000; // Exactly 3 seconds rolling up!
 const HYUNBIN_WELCOME_AUDIO = `${import.meta.env.BASE_URL}assets/voices/hyunbin-welcome.mp3`;
 const TAEBIN_AMBULANCE_AUDIO = `${import.meta.env.BASE_URL}assets/voices/taebin-ambulance.mp3`;
+const NARRATOR_WELCOME_AUDIO = `${import.meta.env.BASE_URL}assets/voices/narrator-welcome.mp3`;
+const FIREFIGHTER_WELCOME_AUDIO = `${import.meta.env.BASE_URL}assets/voices/firefighter-welcome.mp3`;
 
 function makeClosedShutters(stationId: StationId): Record<string, ShutterState> {
   const map: Record<string, ShutterState> = {};
@@ -229,7 +231,7 @@ export function App() {
   );
 
   const firefighterSpeak = useCallback(
-    (shortBubble: string, spokenEnglish: string) => {
+    (shortBubble: string, spokenEnglish: string, clip?: string) => {
       setSpeechSpeaker('firefighter');
       setSpeechBubble(shortBubble);
       addLog('firefighter', spokenEnglish);
@@ -243,6 +245,7 @@ export function App() {
       speakEnglish(spokenEnglish, {
         slow: stateRef.current.slowSpeech,
         pitch: 0.9,
+        clip,
         onStart: () => setFirefighterTalking(true),
         onEnd: () => setFirefighterTalking(false),
       });
@@ -607,7 +610,8 @@ export function App() {
           unlockBadge('firefighter');
           firefighterSpeak(
             `Welcome, ${curChar.nameEn}!`,
-            `Hello ${curChar.nameEn}! Welcome inside ${curStation.nameEn}! I am a 119 firefighter. Nice to meet you!`
+            'Hello, explorer. I am a firefighter. Would you like to try on my helmet?',
+            FIREFIGHTER_WELCOME_AUDIO
           );
           return;
 
@@ -1100,6 +1104,12 @@ export function App() {
           selectedCharacterId={characterId}
           onSelectCharacter={setCharacterId}
           onStart={handleStartAdventure}
+          onListenWelcome={() => {
+            void speakEnglish('Welcome to the fire station. Listen first. Then say it with me. Go to the fire truck!', {
+              clip: NARRATOR_WELCOME_AUDIO,
+              slow: stateRef.current.slowSpeech,
+            });
+          }}
         />
       )}
 

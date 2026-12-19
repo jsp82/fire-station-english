@@ -1454,6 +1454,26 @@ button {
   color: var(--ink-muted);
 }
 
+.welcome-listen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 7px 13px;
+  border: 1px solid #dbb69b;
+  border-radius: 999px;
+  background: #fff4e7;
+  color: #7d2e20;
+  font: 800 0.82rem 'Nunito', sans-serif;
+  cursor: pointer;
+}
+
+.welcome-listen-btn:focus-visible {
+  outline: 2px solid #b91c1c;
+  outline-offset: 3px;
+}
+
 .welcome-char-picker {
   margin-bottom: 18px;
 }
