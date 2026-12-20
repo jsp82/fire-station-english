@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PassportModal } from './components/PassportModal';
 import { SceneStage } from './components/SceneStage';
-import { StreetRescue, StreetRescueControls } from './components/StreetRescue';
+import { StreetRescue } from './components/StreetRescue';
 import { SceneMenu, StationPicker, StationTalk } from './components/StationPlay';
 import { WelcomeOverlay } from './components/WelcomeOverlay';
 import {
@@ -60,7 +60,6 @@ export function App() {
   const [mapOpen, setMapOpen] = useState(true);
   const [arrived, setArrived] = useState(false);
   const [streetRescue, setStreetRescue] = useState(false);
-  const streetRescueRef = useRef<StreetRescueControls>(null);
   const [characterId, setCharacterId] = useState<CharacterId>('hyunbin');
   const [stationId, setStationId] = useState<StationId>('siheung');
   const [view, setView] = useState<SceneView>('courtyard');
@@ -892,11 +891,6 @@ export function App() {
         zone: stateRef.current.zone,
       });
 
-      if (streetRescueRef.current) {
-        if (parsed?.action === 'spray_water') streetRescueRef.current.spray();
-        return;
-      }
-
       if (parsed) {
         playSfx('pop', stateRef.current.sfxEnabled);
         executeAction(parsed.action);
@@ -1016,7 +1010,7 @@ export function App() {
   // Spacebar shortcut for microphone
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!started || mapOpen || activeModal || e.repeat) return;
+      if (!started || mapOpen || activeModal || streetRescue || e.repeat) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -1031,7 +1025,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [started, mapOpen, activeModal, toggleListening]);
+  }, [started, mapOpen, activeModal, streetRescue, toggleListening]);
 
   // Cleanup timers & speech on unmount
   useEffect(() => {
@@ -1179,9 +1173,7 @@ export function App() {
   };
 
   let talkActions: ReturnType<typeof getThreeExampleActions> | [typeof exampleActions[number]] = exampleActions;
-  if (streetRescue) {
-    talkActions = [{ id: 'spray_water', english: 'Spray water!', korean: '물을 뿌려!', emoji: '💦', accent: 'blue' }];
-  } else if (view === 'courtyard' && activeBay && activeShutterState === 'open') {
+  if (view === 'courtyard' && activeBay && activeShutterState === 'open') {
     const step = exampleActions.findIndex(action => action.id === (activeBay.category === 'firetruck' ? 'enter_firetruck' : 'enter_ambulance'));
     if (step === 1) talkActions = [exampleActions[1], exampleActions[0], exampleActions[2]];
   }
@@ -1224,7 +1216,7 @@ export function App() {
 
         <main className={`fs-game-frame ${!streetRescue && view === 'courtyard' ? 'fs-courtyard' : ''}`}>
         {streetRescue ? (
-          <StreetRescue ref={streetRescueRef} onExit={() => {
+          <StreetRescue onExit={() => {
             if (!backInGame(routeKey, previous => previous.startsWith('station:'))) handleRescueExit();
           }} korean={showKoreanHint} onSpray={handleRescueSpray} onClear={handleRescueClear} />
         ) : <SceneStage
@@ -1256,12 +1248,16 @@ export function App() {
             speechRevision.current += 1;
             stopSpeaking();
             stopSiren();
+            const stationMic = recognitionRef.current;
+            recognitionRef.current = null;
+            stationMic?.abort();
+            setIsListening(false);
             setStreetRescue(true);
           }}>Start Siheung Street Rescue{showKoreanHint && ' · 시흥 출동'}</button>
         )}
 
-        <StationTalk
-          key={streetRescue ? 'rescue' : stationId}
+        {!streetRescue && <StationTalk
+          key={stationId}
           actions={talkActions}
           active={isListening}
           supported={micSupported}
@@ -1270,7 +1266,7 @@ export function App() {
           onMic={toggleListening}
           onListen={handleListenExample}
           onType={handleEnglishInput}
-        />
+        />}
         </main>
       </div>}
 
