@@ -1241,7 +1241,7 @@ export function App() {
         {streetRescue ? (
           <StreetRescue onExit={() => {
             if (!backInGame(routeKey, previous => previous.startsWith('station:'))) handleRescueExit();
-          }} korean={showKoreanHint} onSpray={handleRescueSpray} onClear={handleRescueClear} />
+          }} korean={showKoreanHint} sound={sfxEnabled} onSpray={handleRescueSpray} onClear={handleRescueClear} />
         ) : <SceneStage
           station={station}
           character={character}

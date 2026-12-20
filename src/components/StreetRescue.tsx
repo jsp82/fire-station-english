@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
-import { Mic, MicOff } from 'lucide-react';
+import { Mic, MicOff, Music2, VolumeX } from 'lucide-react';
 import { FIRE_POSITIONS, initialRescue, parseRescueCommand, rescueReducer, STREET_END } from '../utils/rescueDriving';
 import { useRescueMic } from '../utils/useRescueMic';
+import { useRescueAudio } from '../utils/useRescueAudio';
 import './StreetRescue.css';
 
 const stops = [
@@ -9,7 +10,7 @@ const stops = [
   { en: 'Market', ko: '동네 시장', color: '#e5b0ba' },
   { en: 'Park', ko: '시흥 공원', color: '#a9c58d' },
 ];
-interface Props { onExit: () => void; korean: boolean; onSpray: () => void; onClear: () => void }
+interface Props { onExit: () => void; korean: boolean; sound: boolean; onSpray: () => void; onClear: () => void }
 
 function FireEngine({ driving }: { driving: boolean }) {
   return (
@@ -76,7 +77,7 @@ function Streets({ camera }: { camera: number }) {
   </>;
 }
 
-export function StreetRescue({ onExit, korean, onSpray, onClear }: Props) {
+export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props) {
   const [s, dispatch] = useReducer(rescueReducer, initialRescue);
   const [typed, setTyped] = useState('');
   const [typeOpen, setTypeOpen] = useState(false);
@@ -89,6 +90,7 @@ export function StreetRescue({ onExit, korean, onSpray, onClear }: Props) {
   }, []);
   const onPause = useCallback(() => dispatch('stop'), []);
   const { status, error, start, mute } = useRescueMic(onSpeech, onPause);
+  const { activate, music, toggleMusic } = useRescueAudio(sound, status !== 'off', s.direction, complete);
 
   useEffect(() => {
     if (!s.direction) return;
@@ -133,7 +135,12 @@ export function StreetRescue({ onExit, korean, onSpray, onClear }: Props) {
     <section className="street-rescue" aria-label="Siheung Street Rescue" data-phase={complete ? 'complete' : s.spraying !== null ? 'spraying' : s.direction ? 'driving' : 'stopped'} data-distance={Math.round(s.x)}>
       <header className="rescue-top">
         <div><span className="rescue-kicker">119 · {korean ? '시흥 출동' : 'SIHEUNG DISPATCH'}</span><h2>Siheung Street Rescue</h2></div>
-        <button type="button" onClick={onExit}>Back to truck</button>
+        <div className="rescue-top-actions">
+          <button className="rescue-music" disabled={!sound} type="button" onClick={toggleMusic} aria-label="Music" aria-pressed={sound && music}>
+            {sound && music ? <Music2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
+          </button>
+          <button type="button" onClick={onExit}>Back to truck</button>
+        </div>
       </header>
       <div className="rescue-art">
         <svg viewBox="0 0 640 340" role="img" aria-label="A 119 fire engine on the streets of Siheung">
@@ -178,17 +185,17 @@ export function StreetRescue({ onExit, korean, onSpray, onClear }: Props) {
       <footer className="rescue-footer">
         <div role="status"><strong>{tip[0]}</strong>{korean && <small lang="ko">{tip[1]}</small>}</div>
         <span className="rescue-count" aria-label={s.cleared.length + ' of 3 fires out'}>{s.cleared.length} / 3</span>
-        {complete && <button type="button" onClick={() => { setHeard(''); dispatch('restart'); }}>Play again</button>}
+        {complete && <button type="button" onClick={() => { activate(); setHeard(''); dispatch('restart'); }}>Play again</button>}
       </footer>
       {!complete && <div className="rescue-controls">
-        <button className="rescue-mic" type="button" aria-label={status === 'off' ? 'Turn on open mic' : 'Turn off microphone'} aria-pressed={status !== 'off'} onClick={status === 'off' ? start : mute}>
+        <button className="rescue-mic" type="button" aria-label={status === 'off' ? 'Turn on open mic' : 'Turn off microphone'} aria-pressed={status !== 'off'} onClick={() => { activate(); if (status === 'off') start(); else mute(); }}>
           {status === 'off' ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
         </button>
         <span role="status" className="rescue-mic-state">{{ off: 'Tap to turn on mic', starting: 'Starting microphone…', listening: 'Mic on · just speak', reconnecting: 'Reconnecting mic…' }[status]}</span>
         <div className="rescue-phrases" aria-label="Voice commands"><span>Start!</span><span>Stop!</span><span>Go back!</span><span>Spray water!</span></div>
         {error && <p role="alert" className="rescue-feedback">{error}</p>}
         {heard && <p className="rescue-feedback">Heard: “{heard}”{!parseRescueCommand(heard) ? ' · Try one of the four commands.' : ''}</p>}
-        <button type="button" className="rescue-type-link" aria-expanded={typeOpen} onClick={() => setTypeOpen(v => !v)}>Type instead</button>
+        <button type="button" className="rescue-type-link" aria-expanded={typeOpen} onClick={() => { activate(); setTypeOpen(v => !v); }}>Type instead</button>
         {typeOpen && <form className="rescue-type-form" onSubmit={e => { e.preventDefault(); if (typed.trim()) onSpeech([typed.trim()]); setTyped(''); }}>
           <input aria-label="Type a rescue command" placeholder="e.g. Start" value={typed} onChange={e => setTyped(e.target.value)} />
           <button type="submit">Send</button>

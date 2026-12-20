@@ -61,3 +61,6 @@
   63% { background:#ffcf40; color:#761124; border-color:#fff3cf; box-shadow:0 3px 0 #8a3d19, 0 0 22px 6px #ffb825dd; }
 }
 @media (prefers-reduced-motion:reduce) { .street-rescue-launch { animation:none; } }
+.rescue-top-actions { display:flex; gap:5px; align-items:center; }
+.rescue-top .rescue-music { display:grid; place-items:center; min-width:38px; padding:6px; }
+.rescue-top .rescue-music[aria-pressed="false"] { opacity:.65; }
