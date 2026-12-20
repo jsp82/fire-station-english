@@ -39,6 +39,7 @@ import {
 } from './utils/audioEngine';
 import { parseEnglishCommand } from './utils/commandParser';
 import { getVoiceClip } from './data/voiceClips';
+import { useStationHistory } from './utils/useStationHistory';
 
 const DEFAULT_BOY_X = 50;
 const DEFAULT_BOY_Y = 93;
@@ -1114,8 +1115,65 @@ export function App() {
     setMapOpen(true);
   };
 
+  const routeKey = !started ? 'opening' : mapOpen ? 'map'
+    : streetRescue ? `rescue:${stationId}`
+    : `station:${stationId}:${view}${view === 'inside-firetruck' || view === 'inside-ambulance' ? `:${activeBayId}` : ''}`;
+  const journey = {
+    started, arrived, mapOpen, streetRescue, characterId, stationId, view,
+    zone, boyX, boyY, boyFacing, wearingHelmet, activeBayId, shutterStates,
+  };
+  const backInGame = useStationHistory(routeKey, journey, saved => {
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    recognition?.abort();
+    speechRevision.current += 1;
+    stopSpeaking();
+    stopSiren();
+    clearShutterTimers();
+    if (poseTimerRef.current) window.clearTimeout(poseTimerRef.current);
+    if (ffWaveTimerRef.current) window.clearTimeout(ffWaveTimerRef.current);
+    if (effectTimerRef.current) window.clearTimeout(effectTimerRef.current);
+    setIsListening(false);
+    setMicError(null);
+    setIsTalking(false);
+    setFirefighterTalking(false);
+    setFirefighterWaving(false);
+    setActiveEffect(null);
+    setSpeechBubble('');
+    setKidHeardText('');
+    setActiveModal(null);
+    setBoyPose('idle');
+    setStarted(saved.started);
+    setArrived(saved.arrived);
+    setMapOpen(saved.mapOpen);
+    setStreetRescue(saved.streetRescue);
+    setCharacterId(saved.characterId);
+    setStationId(saved.stationId);
+    setView(saved.view);
+    setZone(saved.zone);
+    setBoyX(saved.boyX);
+    setBoyY(saved.boyY);
+    setBoyFacing(saved.boyFacing);
+    setWearingHelmet(saved.wearingHelmet);
+    setActiveBayId(saved.activeBayId);
+    // An interrupted shutter animation restores to its completed position.
+    setShutterStates(Object.fromEntries(Object.entries(saved.shutterStates)
+      .map(([id, state]) => [id, state === 'opening' ? 'open' : state])));
+    if (saved.arrived) setVisitedStations(previous => (
+      previous.includes(saved.stationId) ? previous : [...previous, saved.stationId]
+    ));
+  });
+
+  const returnFromMap = () => {
+    if (!backInGame('map', previous => previous.startsWith('station:'))) setMapOpen(false);
+  };
+
   const chooseStation = (id: StationId) => {
-    if (!arrived || id !== stationId) switchStation(id, false);
+    if (arrived && id === stationId) {
+      returnFromMap();
+      return;
+    }
+    switchStation(id, false);
     setArrived(true);
     setMapOpen(false);
   };
@@ -1136,7 +1194,7 @@ export function App() {
           current={arrived ? stationId : null}
           visited={visitedStations}
           onChoose={chooseStation}
-          onBack={arrived ? () => setMapOpen(false) : undefined}
+          onBack={arrived ? returnFromMap : undefined}
         />
       )}
 
@@ -1166,7 +1224,9 @@ export function App() {
 
         <main className={`fs-game-frame ${!streetRescue && view === 'courtyard' ? 'fs-courtyard' : ''}`}>
         {streetRescue ? (
-          <StreetRescue ref={streetRescueRef} onExit={handleRescueExit} korean={showKoreanHint} onSpray={handleRescueSpray} onClear={handleRescueClear} />
+          <StreetRescue ref={streetRescueRef} onExit={() => {
+            if (!backInGame(routeKey, previous => previous.startsWith('station:'))) handleRescueExit();
+          }} korean={showKoreanHint} onSpray={handleRescueSpray} onClear={handleRescueClear} />
         ) : <SceneStage
           station={station}
           character={character}
