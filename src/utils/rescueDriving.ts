@@ -50,3 +50,11 @@ export function rescueReducer(s: RescueState, a: RescueAction): RescueState {
   }
   return s;
 }
+
+// In the cab these phrases dispatch the truck; elsewhere they keep their usual meanings.
+export function isRescueLaunchCommand(text: string): boolean {
+  const phrase = text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z ]/g, ' ')
+    .replace(/\s+/g, ' ').trim().replace(/^please /, '').replace(/ please$/, '');
+  if (parseRescueCommand(phrase) === 'start') return true;
+  return /^(?:(?:lets go|let us go|lets drive|let us drive|lets roll|go now|drive off|head out|roll out)(?: (?:(?:to|on|for) )?(?:the )?(?:siheung )?street rescue)?|(?:(?:start|launch|begin|open|play|lets start|lets do) )?(?:the )?(?:siheung )?street rescue(?: mission)?|emergency(?: emergency)?)$/.test(phrase);
+}

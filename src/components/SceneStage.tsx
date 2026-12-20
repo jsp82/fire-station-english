@@ -14,6 +14,7 @@ import { FireStationInterior } from './FireStationInterior';
 import { ShutterStationStage } from './ShutterStationStage';
 
 interface SceneStageProps {
+  children?: React.ReactNode;
   station: StationConfig;
   character: CharacterProfile;
   view: SceneView;
@@ -61,6 +62,7 @@ export const SceneStage: React.FC<SceneStageProps> = ({
   onBayTap,
   onLobbyTap,
   onHoseTap,
+  children,
 }) => {
   const activeVehicleInfo = activeBay ? getVehicleInfo(activeBay) : null;
 
@@ -310,6 +312,7 @@ export const SceneStage: React.FC<SceneStageProps> = ({
           </strong>
         </div>
       )}
+      {children}
     </div>
   );
 };

@@ -1,3 +1,5 @@
+import { Siren } from 'lucide-react';
+import { isRescueLaunchCommand } from './utils/rescueDriving';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PassportModal } from './components/PassportModal';
 import { SceneStage } from './components/SceneStage';
@@ -876,6 +878,19 @@ export function App() {
     ]
   );
 
+  const launchStreetRescue = useCallback(() => {
+    speechRevision.current += 1;
+    stopSpeaking();
+    stopSiren();
+    const stationMic = recognitionRef.current;
+    recognitionRef.current = null;
+    stationMic?.abort();
+    setIsListening(false);
+    setIsTalking(false);
+    setFirefighterTalking(false);
+    setStreetRescue(true);
+  }, []);
+
   // Process any spoken (or fallback typed) English utterance
   const handleEnglishInput = useCallback(
     (rawText: string) => {
@@ -890,6 +905,12 @@ export function App() {
         view: stateRef.current.view,
         zone: stateRef.current.zone,
       });
+
+      if (stateRef.current.view === 'inside-firetruck' &&
+          (isRescueLaunchCommand(cleaned) || parsed?.action === 'drive_truck')) {
+        launchStreetRescue();
+        return;
+      }
 
       if (parsed) {
         playSfx('pop', stateRef.current.sfxEnabled);
@@ -915,7 +936,7 @@ export function App() {
         );
       }
     },
-    [addLog, boySpeak, executeAction]
+    [addLog, boySpeak, executeAction, launchStreetRescue]
   );
 
   // Start / Stop Web Speech Recognition (English)
@@ -1176,6 +1197,8 @@ export function App() {
   if (view === 'courtyard' && activeBay && activeShutterState === 'open') {
     const step = exampleActions.findIndex(action => action.id === (activeBay.category === 'firetruck' ? 'enter_firetruck' : 'enter_ambulance'));
     if (step === 1) talkActions = [exampleActions[1], exampleActions[0], exampleActions[2]];
+  } else if (view === 'inside-firetruck') {
+    talkActions = [{ id: 'drive_truck', english: 'Drive!', korean: '출동해요!', emoji: '🚒', accent: 'red' }, exampleActions[0], exampleActions[1]];
   }
 
   return (
@@ -1242,19 +1265,14 @@ export function App() {
           onBayTap={handleBayTap}
           onLobbyTap={handleLobbyTap}
           onHoseTap={handleHoseTap}
-        />}
-        {!streetRescue && view === 'inside-firetruck' && (
-          <button className="street-rescue-launch" type="button" onClick={() => {
-            speechRevision.current += 1;
-            stopSpeaking();
-            stopSiren();
-            const stationMic = recognitionRef.current;
-            recognitionRef.current = null;
-            stationMic?.abort();
-            setIsListening(false);
-            setStreetRescue(true);
-          }}>Start Siheung Street Rescue{showKoreanHint && ' · 시흥 출동'}</button>
-        )}
+        >
+          {view === 'inside-firetruck' && (
+            <button className="street-rescue-launch" type="button" onClick={launchStreetRescue} aria-label="Emergency! Emergency! Start Street Rescue">
+              <Siren aria-hidden="true" />
+              <span><strong>Emergency!</strong><strong>Emergency!</strong>{showKoreanHint && <small lang="ko">긴급 출동</small>}</span>
+            </button>
+          )}
+        </SceneStage>}
 
         {!streetRescue && <StationTalk
           key={stationId}
