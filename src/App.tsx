@@ -46,7 +46,6 @@ const DEFAULT_BOY_Y = 93;
 const SHUTTER_OPEN_DURATION_MS = 3000; // Exactly 3 seconds rolling up!
 const HYUNBIN_WELCOME_AUDIO = `${import.meta.env.BASE_URL}assets/voices/hyunbin-welcome.mp3`;
 const TAEBIN_AMBULANCE_AUDIO = `${import.meta.env.BASE_URL}assets/voices/taebin-ambulance.mp3`;
-const NARRATOR_WELCOME_AUDIO = `${import.meta.env.BASE_URL}assets/voices/narrator-welcome.mp3`;
 const FIREFIGHTER_WELCOME_AUDIO = `${import.meta.env.BASE_URL}assets/voices/firefighter-welcome.mp3`;
 
 function makeClosedShutters(stationId: StationId): Record<string, ShutterState> {
@@ -1111,36 +1110,25 @@ export function App() {
   const handleRescueClear = useCallback(() => playSfx('chime', stateRef.current.sfxEnabled), []);
   const handleRescueExit = useCallback(() => { setStreetRescue(false); stopSpeaking(); }, []);
 
-  const handleStartAdventure = () => {
+  const handleStartAdventure = (id: CharacterId) => {
+    const explorer = CHARACTERS[id];
+    setCharacterId(id);
     setStarted(true);
     playSfx('bell', sfxEnabled);
     triggerTemporaryPose('waving', 1800, 'idle');
-    if (characterId === 'hyunbin') {
+    if (id === 'hyunbin') {
       boySpeak("Let's go to the fire truck!", "Hi! Come with me. Let's go to the fire truck!", HYUNBIN_WELCOME_AUDIO);
       return;
     }
     boySpeak(
-      `Hi! I am ${character.nameEn}!`,
-      `Hi! I am ${character.nameEn}! Welcome to Siheung City Hall Fire Station! All four shutters are closed. Speak in English to walk closer and watch them open!`
+      `Hi! I am ${explorer.nameEn}!`,
+      `Hi! I am ${explorer.nameEn}! Welcome to Siheung City Hall Fire Station! All four shutters are closed. Speak in English to walk closer and watch them open!`
     );
   };
 
   return (
     <div className="app-shell">
-      {/* Storybook Welcome Cover Screen with 장현빈 / 장태빈 Twin Character Picker */}
-      {!started && (
-        <WelcomeOverlay
-          selectedCharacterId={characterId}
-          onSelectCharacter={setCharacterId}
-          onStart={handleStartAdventure}
-          onListenWelcome={() => {
-            void speakEnglish('Welcome to the fire station. Listen first. Then say it with me. Go to the fire truck!', {
-              clip: NARRATOR_WELCOME_AUDIO,
-              slow: stateRef.current.slowSpeech,
-            });
-          }}
-        />
-      )}
+      {!started && <WelcomeOverlay onStart={handleStartAdventure} />}
 
       {/* Top 5-Station Map, Character Switcher & Settings Bar */}
       {!streetRescue && <StationMapBar
