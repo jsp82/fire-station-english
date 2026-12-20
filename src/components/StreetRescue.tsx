@@ -90,7 +90,11 @@ export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props)
     if (understood?.command) dispatch(understood.command);
   }, []);
   const onPause = useCallback(() => dispatch('stop'), []);
-  const { status, error, start, mute } = useRescueMic(onSpeech, onPause);
+  const earlyBrake = useCallback((text: string) => {
+    setHeard(text.trim());
+    dispatch('stop');
+  }, []);
+  const { status, error, start, mute } = useRescueMic(onSpeech, onPause, earlyBrake);
   const { activate, music, toggleMusic } = useRescueAudio(sound, status !== 'off', s.direction, complete);
 
   useEffect(() => {

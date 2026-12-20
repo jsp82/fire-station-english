@@ -23,6 +23,7 @@ export function isNegatedRescueCommand(text: string): boolean {
 
 export function parseRescueCommand(text: string): RescueCommand | null {
   const phrase = normalizeCommand(text)
+    .replace(/\bsto+p+\b/g, 'stop')
     .replace(/\b(?:uh+|um+|okay|ok|please|fucking)\b/g, ' ').replace(/\s+/g, ' ').trim();
   if (!phrase || isNegatedRescueCommand(phrase)) return null;
   // Stop is safe to accept with extra words, repeats, and isolated near-misses.
@@ -32,6 +33,42 @@ export function parseRescueCommand(text: string): RescueCommand | null {
   if (/^(?:start(?: (?:the )?(?:(?:fire )?(?:truck|engine)|driving|moving))?|go(?: forward| ahead)?|drive(?: (?:the )?(?:fire )?(?:truck|engine))?|move forward|let(?:s| us) go)$/.test(phrase)
     || /\b(?:go for|go in|get in|lets drive|start up|go with) (?:a |the |our )?(?:fire engine|fire truck)\b/.test(phrase)) return 'start';
   return null;
+}
+
+export function isEarlyRescueStop(text: string): boolean {
+  const phrase = normalizeCommand(text).replace(/\bsto+p+\b/g, 'stop')
+    .replace(/\b(?:uh+|um+|okay|ok|please)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  return /^(?:stop(?: stop)*(?: now| (?:the )?(?:fire )?(?:truck|engine))?)$/.test(phrase);
+}
+
+type RescueSpeechEvent = {
+  resultIndex: number;
+  results: { length: number; [i: number]: { isFinal: boolean; [j: number]: { transcript: string } } };
+};
+
+// Fast brake is the only action that can act on partial speech. Consume the
+// corresponding final result so a delayed repeat cannot brake a second time.
+export function makeRescueSpeechHandler(onSpeech: (alternatives: string[]) => void, onEarlyStop: (text: string) => void) {
+  const braked = new Set<number>();
+  const delivered = new Set<number>();
+  return ({ resultIndex, results }: RescueSpeechEvent) => {
+    for (let i = resultIndex; i < results.length; i++) {
+      if (delivered.has(i)) continue;
+      const result = results[i];
+      if (!result.isFinal) {
+        const text = result[0]?.transcript;
+        if (!braked.has(i) && text && isEarlyRescueStop(text)) {
+          braked.add(i);
+          onEarlyStop(text);
+        }
+        continue;
+      }
+      delivered.add(i);
+      if (braked.has(i)) continue;
+      const alternatives = Array.from({ length: 3 }, (_, n) => result[n]?.transcript).filter(Boolean);
+      if (alternatives.length) onSpeech(alternatives);
+    }
+  };
 }
 
 export function rescueReducer(s: RescueState, a: RescueAction): RescueState {

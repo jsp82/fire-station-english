@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserSpeechRecognition, createEnglishRecognizer } from './audioEngine';
+import { makeRescueSpeechHandler } from './rescueDriving';
 
 type MicStatus = 'off' | 'starting' | 'listening' | 'reconnecting';
 
-export function useRescueMic(onSpeech: (alternatives: string[]) => void, onPause: () => void) {
+export function useRescueMic(onSpeech: (alternatives: string[]) => void, onPause: () => void, onEarlyStop: (text: string) => void) {
   const [status, setStatus] = useState<MicStatus>('off');
   const [error, setError] = useState('');
   const active = useRef(false);
@@ -37,24 +38,17 @@ export function useRescueMic(onSpeech: (alternatives: string[]) => void, onPause
       const recognizer = createEnglishRecognizer();
       if (!recognizer) { fail('Voice isn’t supported here. Try Chrome or type a command.'); return; }
       recognizer.continuous = true;
-      recognizer.interimResults = false;
+      recognizer.interimResults = true;
       current.current = recognizer;
       let started = 0;
-      let delivered = 0;
+      const acceptSpeech = makeRescueSpeechHandler(onSpeech, onEarlyStop);
       recognizer.onstart = () => {
         if (current.current !== recognizer) return;
         started = Date.now();
         setStatus('listening');
       };
-      recognizer.onresult = (event) => {
-        if (current.current !== recognizer) return;
-        for (let i = Math.max(delivered, event.resultIndex); i < event.results.length; i++) {
-          const result = event.results[i];
-          if (!result.isFinal) continue;
-          delivered = i + 1;
-          const alternatives = Array.from({ length: 3 }, (_, n) => result[n]?.transcript).filter(Boolean);
-          if (alternatives.length) onSpeech(alternatives);
-        }
+      recognizer.onresult = event => {
+        if (current.current === recognizer) acceptSpeech(event);
       };
       recognizer.onerror = ({ error: code }) => {
         if (current.current !== recognizer || code === 'no-speech') return;
@@ -80,7 +74,7 @@ export function useRescueMic(onSpeech: (alternatives: string[]) => void, onPause
     };
     setStatus('starting');
     connect();
-  }, [mute, onSpeech]);
+  }, [mute, onSpeech, onEarlyStop]);
 
   useEffect(() => {
     const hide = () => { if (document.hidden) mute(); };
