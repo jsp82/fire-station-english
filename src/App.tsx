@@ -2,8 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PassportModal } from './components/PassportModal';
 import { SceneStage } from './components/SceneStage';
 import { StreetRescue, StreetRescueControls } from './components/StreetRescue';
-import { StationMapBar } from './components/StationMapBar';
-import { VoiceControlDock } from './components/VoiceControlDock';
+import { SceneMenu, StationPicker, StationTalk } from './components/StationPlay';
 import { WelcomeOverlay } from './components/WelcomeOverlay';
 import {
   AMBULANCE_TYPES,
@@ -44,7 +43,6 @@ import { getVoiceClip } from './data/voiceClips';
 const DEFAULT_BOY_X = 50;
 const DEFAULT_BOY_Y = 93;
 const SHUTTER_OPEN_DURATION_MS = 3000; // Exactly 3 seconds rolling up!
-const HYUNBIN_WELCOME_AUDIO = `${import.meta.env.BASE_URL}assets/voices/hyunbin-welcome.mp3`;
 const TAEBIN_AMBULANCE_AUDIO = `${import.meta.env.BASE_URL}assets/voices/taebin-ambulance.mp3`;
 const FIREFIGHTER_WELCOME_AUDIO = `${import.meta.env.BASE_URL}assets/voices/firefighter-welcome.mp3`;
 
@@ -58,6 +56,8 @@ function makeClosedShutters(stationId: StationId): Record<string, ShutterState> 
 
 export function App() {
   const [started, setStarted] = useState(false);
+  const [mapOpen, setMapOpen] = useState(true);
+  const [arrived, setArrived] = useState(false);
   const [streetRescue, setStreetRescue] = useState(false);
   const streetRescueRef = useRef<StreetRescueControls>(null);
   const [characterId, setCharacterId] = useState<CharacterId>('hyunbin');
@@ -81,15 +81,12 @@ export function App() {
   const [firefighterTalking, setFirefighterTalking] = useState(false);
   const [firefighterWaving, setFirefighterWaving] = useState(false);
   const [speechSpeaker, setSpeechSpeaker] = useState<'boy' | 'firefighter'>('boy');
-  const [speechBubble, setSpeechBubble] = useState('Shutters are closed!');
+  const [speechBubble, setSpeechBubble] = useState('');
   const [kidHeardText, setKidHeardText] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
 
   const [activeEffect, setActiveEffect] = useState<ActiveEffect | null>(null);
-  const [highlightedActionId, setHighlightedActionId] = useState<string | null>(
-    null
-  );
 
   // Settings
   const [slowSpeech, setSlowSpeech] = useState(false);
@@ -97,7 +94,7 @@ export function App() {
   const [sfxEnabled, setSfxEnabled] = useState(true);
 
   // Progress & Modals
-  const [visitedStations, setVisitedStations] = useState<StationId[]>(['siheung']);
+  const [visitedStations, setVisitedStations] = useState<StationId[]>([]);
   const [earnedBadges, setEarnedBadges] = useState<string[]>([]);
   const [badgeToast, setBadgeToast] = useState<string | null>(null);
   const [speechLog, setSpeechLog] = useState<SpeechLogEntry[]>([]);
@@ -156,23 +153,6 @@ export function App() {
   const activeShutterState: ShutterState | null = activeBay
     ? shutterStates[activeBay.id] ?? 'closed'
     : null;
-
-  // Determine highlighted truck & ambulance pills in the 3+3 showcase bar
-  const currentFireTruckType: FireTruckType = useMemo(() => {
-    if (activeBay?.category === 'firetruck') {
-      return activeBay.vehicleType as FireTruckType;
-    }
-    const firstTruck = station.bays.find((b) => b.category === 'firetruck');
-    return (firstTruck?.vehicleType as FireTruckType) ?? 'pump';
-  }, [activeBay, station]);
-
-  const currentAmbulanceType: AmbulanceType = useMemo(() => {
-    if (activeBay?.category === 'ambulance') {
-      return activeBay.vehicleType as AmbulanceType;
-    }
-    const firstAmb = station.bays.find((b) => b.category === 'ambulance');
-    return (firstAmb?.vehicleType as AmbulanceType) ?? 'standard';
-  }, [activeBay, station]);
 
   const exampleActions = useMemo(
     () =>
@@ -358,6 +338,7 @@ export function App() {
       setBoyY(DEFAULT_BOY_Y);
       setBoyFacing('right');
       setKidHeardText('');
+      setSpeechBubble('');
       setActiveEffect(null);
       triggerTemporaryPose('waving', 1500, 'idle');
 
@@ -467,7 +448,6 @@ export function App() {
         curStation.bays.find((b) => b.id === stateRef.current.activeBayId) ?? null;
       const sfxOn = stateRef.current.sfxEnabled;
 
-      setHighlightedActionId(null);
 
       // Helper to find next closed bay of a category (or first one if all open)
       const pickBayByCategory = (cat: 'firetruck' | 'ambulance') => {
@@ -912,7 +892,6 @@ export function App() {
       });
 
       if (streetRescueRef.current) {
-        setHighlightedActionId('spray_water');
         if (parsed?.action === 'spray_water') streetRescueRef.current.spray();
         return;
       }
@@ -935,7 +914,6 @@ export function App() {
           curShutter
         );
         const firstTip = currentExamples[0];
-        setHighlightedActionId(firstTip.id);
         boySpeak(
           `Try: "${firstTip.english}"`,
           `Nice try! Say "${firstTip.english}" and watch me move!`
@@ -949,15 +927,19 @@ export function App() {
   const toggleListening = useCallback(() => {
     setMicError(null);
 
-    if (isListening && recognitionRef.current) {
-      recognitionRef.current.stop();
-      setIsListening(false);
+    if (recognitionRef.current) {
+      if (isListening) recognitionRef.current.stop();
+      else {
+        const pending = recognitionRef.current;
+        recognitionRef.current = null;
+        pending.abort();
+      }
       return;
     }
 
     if (!micSupported) {
       setMicError(
-        'Microphone speech recognition works best in Chrome or Edge. You can use "No Mic? Type English"!'
+        'This browser can’t listen here. Try Chrome or Edge, or tap Type instead.'
       );
       boySpeak(
         'Try typing below!',
@@ -978,12 +960,14 @@ export function App() {
     let finalTranscript = '';
 
     recognizer.onstart = () => {
+      if (recognitionRef.current !== recognizer) return;
       setIsListening(true);
       setKidHeardText('');
       playSfx('pop', stateRef.current.sfxEnabled);
     };
 
     recognizer.onresult = (event) => {
+      if (recognitionRef.current !== recognizer) return;
       let interim = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const chunk = event.results[i][0]?.transcript || '';
@@ -997,6 +981,7 @@ export function App() {
     };
 
     recognizer.onerror = (event) => {
+      if (recognitionRef.current !== recognizer) return;
       setIsListening(false);
       if (event.error === 'not-allowed') {
         setMicError('Microphone permission was blocked. Please allow mic access.');
@@ -1009,6 +994,8 @@ export function App() {
     };
 
     recognizer.onend = () => {
+      if (recognitionRef.current !== recognizer) return;
+      recognitionRef.current = null;
       setIsListening(false);
       const result = finalTranscript.trim();
       if (result) {
@@ -1019,6 +1006,7 @@ export function App() {
     try {
       recognizer.start();
     } catch {
+      recognitionRef.current = null;
       setIsListening(false);
       setMicError('Could not start microphone. Please try again.');
     }
@@ -1027,11 +1015,11 @@ export function App() {
   // Spacebar shortcut for microphone
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!started || activeModal) return;
+      if (!started || mapOpen || activeModal || e.repeat) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')
+        (target.isContentEditable || target.closest('input, textarea, button, summary, a'))
       ) {
         return;
       }
@@ -1042,7 +1030,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [started, activeModal, toggleListening]);
+  }, [started, mapOpen, activeModal, toggleListening]);
 
   // Cleanup timers & speech on unmount
   useEffect(() => {
@@ -1069,9 +1057,6 @@ export function App() {
           : bay.category === 'firetruck'
             ? 'Get in the fire truck!'
             : 'Go inside the ambulance!';
-      setHighlightedActionId(
-        bay.category === 'firetruck' ? 'go_firetruck' : 'go_ambulance'
-      );
       boySpeak(
         `Say: "${prompt}"`,
         `Tap the microphone and say: "${prompt}"`
@@ -1082,7 +1067,6 @@ export function App() {
 
   const handleLobbyTap = useCallback(() => {
     playSfx('pop', stateRef.current.sfxEnabled);
-    setHighlightedActionId('enter_station');
     boySpeak(
       'Say: "Go inside!"',
       'Want to meet the firefighter? Say: "Go inside the fire station!"'
@@ -1111,52 +1095,76 @@ export function App() {
   const handleRescueExit = useCallback(() => { setStreetRescue(false); stopSpeaking(); }, []);
 
   const handleStartAdventure = (id: CharacterId) => {
-    const explorer = CHARACTERS[id];
     setCharacterId(id);
     setStarted(true);
-    playSfx('bell', sfxEnabled);
-    triggerTemporaryPose('waving', 1800, 'idle');
-    if (id === 'hyunbin') {
-      boySpeak("Let's go to the fire truck!", "Hi! Come with me. Let's go to the fire truck!", HYUNBIN_WELCOME_AUDIO);
-      return;
-    }
-    boySpeak(
-      `Hi! I am ${explorer.nameEn}!`,
-      `Hi! I am ${explorer.nameEn}! Welcome to Siheung City Hall Fire Station! All four shutters are closed. Speak in English to walk closer and watch them open!`
-    );
+    setMapOpen(true);
   };
 
+  const openStationPicker = () => {
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    recognition?.abort();
+    setIsListening(false);
+    setMicError(null);
+    speechRevision.current += 1;
+    stopSpeaking();
+    stopSiren();
+    setIsTalking(false);
+    setFirefighterTalking(false);
+    setMapOpen(true);
+  };
+
+  const chooseStation = (id: StationId) => {
+    if (!arrived || id !== stationId) switchStation(id, false);
+    setArrived(true);
+    setMapOpen(false);
+  };
+
+  let talkActions: ReturnType<typeof getThreeExampleActions> | [typeof exampleActions[number]] = exampleActions;
+  if (streetRescue) {
+    talkActions = [{ id: 'spray_water', english: 'Spray water!', korean: '물을 뿌려!', emoji: '💦', accent: 'blue' }];
+  } else if (view === 'courtyard' && activeBay && activeShutterState === 'open') {
+    const step = exampleActions.findIndex(action => action.id === (activeBay.category === 'firetruck' ? 'enter_firetruck' : 'enter_ambulance'));
+    if (step === 1) talkActions = [exampleActions[1], exampleActions[0], exampleActions[2]];
+  }
+
   return (
-    <div className="app-shell">
+    <div className="app-shell fs-flow">
       {!started && <WelcomeOverlay onStart={handleStartAdventure} />}
+      {started && mapOpen && (
+        <StationPicker
+          current={arrived ? stationId : null}
+          visited={visitedStations}
+          onChoose={chooseStation}
+          onBack={arrived ? () => setMapOpen(false) : undefined}
+        />
+      )}
 
-      {/* Top 5-Station Map, Character Switcher & Settings Bar */}
-      {!streetRescue && <StationMapBar
-        currentStation={stationId}
-        currentCharacter={characterId}
-        visitedStations={visitedStations}
-        earnedBadgesCount={earnedBadges.length}
-        totalBadgesCount={EXPLORER_BADGES.length}
-        slowSpeech={slowSpeech}
-        showKoreanHint={showKoreanHint}
-        sfxEnabled={sfxEnabled}
-        onSelectStation={(id) => switchStation(id, true)}
-        onSelectCharacter={handleSelectCharacter}
-        onToggleSlowSpeech={() => setSlowSpeech((s) => !s)}
-        onToggleKoreanHint={() => setShowKoreanHint((k) => !k)}
-        onToggleSfx={() => {
-          if (sfxEnabled) stopSiren();
-          setSfxEnabled(!sfxEnabled);
-        }}
-        onOpenPassport={() => setActiveModal('passport')}
-        onOpenPhrasebook={() => setActiveModal('phrasebook')}
-      />}
+      {arrived && <div hidden={mapOpen}>
+        <SceneMenu
+          stationName={streetRescue ? '시흥 출동' : station.nameKo}
+          characterId={characterId}
+          slow={slowSpeech}
+          korean={showKoreanHint}
+          sfx={sfxEnabled}
+          badges={`${earnedBadges.length}/${EXPLORER_BADGES.length}`}
+          onMap={streetRescue ? undefined : openStationPicker}
+          onCharacter={handleSelectCharacter}
+          onSlow={() => setSlowSpeech(s => !s)}
+          onKorean={() => setShowKoreanHint(k => !k)}
+          onSfx={() => {
+            if (sfxEnabled) stopSiren();
+            setSfxEnabled(!sfxEnabled);
+          }}
+          onPassport={() => setActiveModal('passport')}
+          onPhrases={() => setActiveModal('phrasebook')}
+          onTruck={handleSelectFireTruckType}
+          onAmbulance={handleSelectAmbulanceType}
+        />
 
-      {/* Stamp Earned Celebration Toast */}
-      {badgeToast && <div className="badge-toast">{badgeToast}</div>}
+        {badgeToast && <div className="badge-toast">{badgeToast}</div>}
 
-      {/* Main Interactive Storybook Stage */}
-      <main className="main-stage-wrapper">
+        <main className={`fs-game-frame ${!streetRescue && view === 'courtyard' ? 'fs-courtyard' : ''}`}>
         {streetRescue ? (
           <StreetRescue ref={streetRescueRef} onExit={handleRescueExit} korean={showKoreanHint} onSpray={handleRescueSpray} onClear={handleRescueClear} />
         ) : <SceneStage
@@ -1188,30 +1196,23 @@ export function App() {
             speechRevision.current += 1;
             stopSpeaking();
             stopSiren();
-            setHighlightedActionId(null);
             setStreetRescue(true);
           }}>Start Siheung Street Rescue{showKoreanHint && ' · 시흥 출동'}</button>
         )}
 
-        {/* Voice Control, 3+3 Vehicle Guide & 3 Contextual English Example Cards */}
-        <VoiceControlDock
-          character={character}
-          currentFireTruckType={currentFireTruckType}
-          currentAmbulanceType={currentAmbulanceType}
-          examples={exampleActions}
-          rescueMode={streetRescue}
-          isListening={isListening}
-          micSupported={micSupported}
-          micError={micError}
-          showKoreanHint={showKoreanHint}
-          highlightedActionId={highlightedActionId}
-          onToggleMic={toggleListening}
-          onListenExample={handleListenExample}
-          onSubmitTypedEnglish={handleEnglishInput}
-          onSelectFireTruckType={handleSelectFireTruckType}
-          onSelectAmbulanceType={handleSelectAmbulanceType}
+        <StationTalk
+          key={streetRescue ? 'rescue' : stationId}
+          actions={talkActions}
+          active={isListening}
+          supported={micSupported}
+          error={micError}
+          korean={showKoreanHint}
+          onMic={toggleListening}
+          onListen={handleListenExample}
+          onType={handleEnglishInput}
         />
-      </main>
+        </main>
+      </div>}
 
       {/* Stamp Book & English Phrase Guide Modal */}
       {activeModal && (

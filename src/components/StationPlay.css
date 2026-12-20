@@ -1,0 +1,97 @@
+.station-picker-screen {
+  min-height: 100svh;
+  width: min(100%, 780px);
+  margin: 0 auto;
+  padding: clamp(15px, 4vw, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  justify-content: center;
+}
+.station-picker-title { position: relative; text-align: center; padding-block: 3px; }
+.station-picker-title h1 { margin: 0; color: #9f2c2a; font-size: clamp(2rem, 7.2vw, 3.2rem); }
+.station-picker-title p { margin: 4px 0 3px; font-family: 'Jua', system-ui, sans-serif; color: #59433a; font-size: 1.12rem; }
+.station-route-map {
+  position: relative; height: clamp(390px, 68svh, 660px); isolation: isolate;
+  overflow: hidden; border: 5px solid #fff; border-radius: 29px; box-shadow: 0 12px 28px #6a463125;
+}
+.station-route-map > svg { position: absolute; width: 100%; height: 100%; inset: 0; }
+.fs-map-pin {
+  position: absolute; z-index: 1; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 5px; min-height: 50px;
+  padding: 4px 9px 4px 5px; border: 2px solid var(--pin-color); border-radius: 999px;
+  background: #fffdf6; color: #24232c; font-family: 'Jua', system-ui, sans-serif;
+  font-size: clamp(.92rem, 3.6vw, 1.2rem); white-space: nowrap;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--pin-color) 50%, transparent), 0 5px 14px #1a4c4e26;
+  transition: transform .16s;
+}
+.fs-map-pin:hover { transform: translate(-50%, -56%); }
+.fs-map-pin[aria-current] { background: #fff0ce; }
+.fs-map-pin-icon { display: grid; place-items: center; width: 33px; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--pin-color) 14%, #fff); }
+.fs-map-visited { color: #236340; margin-inline-start: 2px; font-size: .8em; }
+.fs-map-back { position: absolute; left: 0; top: 5px; }
+.app-shell.fs-flow { max-width: none; gap: 0; padding: 0; }
+.fs-flow [hidden] { display: none !important; }
+.fs-game-frame { width: 100%; margin-inline: auto; }
+.fs-game-frame > .scene-stage {
+  width: 100%; max-height: none; border-radius: 0; border: 0; box-shadow: none;
+  aspect-ratio: 16 / 9;
+}
+.fs-game-frame .scene-location-pill { display: none; }
+.fs-scene-nav {
+  position: relative; z-index: 40;
+  min-height: 54px; display: grid; grid-template-columns: minmax(64px,1fr) minmax(0, 3fr) minmax(58px,1fr);
+  align-items: center; justify-items: center; gap: 6px; padding: 5px 10px; background: #fff9ee;
+}
+.fs-scene-nav > :first-child { justify-self: start; }
+.fs-scene-nav > :last-child { justify-self: end; }
+.fs-station-label { text-align: center; font: 400 clamp(1.05rem, 4.3vw, 1.42rem)/1.15 'Jua', system-ui, sans-serif; color: #602b26; }
+.fs-nav-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 43px;
+  padding: 5px 11px; border: 1px solid #e9c9b0; border-radius: 999px;
+  background: #fff; color: #752b26; font-family: 'Jua', system-ui, sans-serif;
+}
+.fs-scene-more > summary, .fs-suggestions > summary { list-style: none; cursor: pointer; }
+.fs-scene-more > summary::-webkit-details-marker, .fs-suggestions > summary::-webkit-details-marker { display: none; }
+.fs-scene-settings {
+  position: absolute; right: 8px; top: calc(100% - 1px); width: min(325px, calc(100vw - 16px));
+  padding: 14px; max-height: 70svh; overflow: auto; background: #fff9ee; border-radius: 18px;
+  box-shadow: 0 10px 35px #382a3560; border: 1px solid #ebcda9;
+}
+.fs-scene-settings p { font-weight: 800; margin: 12px 0 6px; }
+.fs-setting-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.fs-setting-grid button { min-height: 40px; border: 1px solid #e9d0ba; border-radius: 9px; padding: 5px 9px; color: #432c2a; background: white; font-weight: 700; }
+.fs-setting-grid button[aria-pressed="true"] { background: #ffebcb; border-color: #cf774c; }
+.fs-talk { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 13px 13px max(13px, env(safe-area-inset-bottom)); background: #fff9ee; }
+.fs-talk-primary { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.fs-talk-primary h2 { margin: 0; text-align: center; font-size: clamp(1.28rem, 5.3vw, 2rem); color: #411e25; }
+.fs-listen { border: 0; border-radius: 50%; min-width: 43px; min-height: 43px; display: grid; place-items: center; color: #742322; background: #fae0d1; }
+.fs-mic {
+  width: 94px; height: 94px; border-radius: 50%; border: 3px solid #fff; background: #b42531; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  box-shadow: 0 0 0 2px #a0212a, 0 5px 0 2px #791d25; font-size: .81rem; font-weight: 850;
+}
+.fs-mic.active { background: #087152; box-shadow: 0 0 0 2px #087152, 0 0 0 7px #84dab8; }
+.fs-talk-extras { position: relative; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; width: 100%; }
+.fs-subtle { display: inline-flex; align-items: center; gap: 5px; border: 0; min-height: 44px; padding: 4px 11px; color: #5e403c; background: none; font-weight: 800; }
+.fs-suggestion-options { position: absolute; z-index: 35; bottom: 100%; left: 50%; transform: translateX(-50%); width: min(350px, calc(100vw - 24px)); padding: 7px; border-radius: 14px; background: #fff; border: 1px solid #e9c9b0; box-shadow: 0 7px 22px #432b3a36; }
+.fs-suggestion-options button { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; border: 0; min-height: 43px; padding: 4px 8px; border-radius: 8px; background: #fff6e8; color: #4b2828; font-weight: 800; }
+.fs-suggestion-options button + button { margin-top: 5px; }
+.fs-suggestion-options small { display: block; margin-top: 2px; font-weight: 500; }
+.fs-type-form { display: flex; max-width: 420px; width: 100%; gap: 6px; }
+.fs-type-form input { min-width: 0; flex: 1; min-height: 45px; padding: 6px 10px; border: 1px solid #d5b5a2; border-radius: 10px; background: #fff; font-size: 16px; }
+.fs-type-form button { min-width: 45px; color: #fff; background: #8a2631; border: 0; border-radius: 10px; display: grid; place-items: center; }
+.fs-mic-error { margin: 2px 0 0; text-align: center; color: #922728; max-width: 32ch; font-size: .9rem; }
+.fs-flow button:focus-visible, .fs-flow summary:focus-visible { outline: 3px solid #126c9a; outline-offset: 3px; }
+@media (min-width: 760px) {
+  .fs-game-frame { width: min(100%, max(540px, calc(177.77svh - 408px))); }
+}
+@media (orientation: portrait) and (max-width: 759px) {
+  .fs-game-frame.fs-courtyard > .scene-stage { aspect-ratio: 1 / 1; }
+}
+@media (max-width: 420px) {
+  .station-route-map { min-height: 385px; }
+  .fs-map-back span { display: none; }
+  .fs-map-back { min-width: 43px; }
+}
+@media (prefers-reduced-motion: reduce) { .fs-map-pin { transition: none; } }
