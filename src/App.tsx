@@ -1269,7 +1269,7 @@ export function App() {
           {view === 'inside-firetruck' && (
             <button className="street-rescue-launch" type="button" onClick={launchStreetRescue} aria-label="Emergency! Emergency! Start Street Rescue">
               <Siren aria-hidden="true" />
-              <span><strong>Emergency!</strong><strong>Emergency!</strong>{showKoreanHint && <small lang="ko">긴급 출동</small>}</span>
+              <span><strong>Emergency!</strong><strong>Emergency!</strong>{showKoreanHint ? <small lang="ko">눌러서 출동</small> : <small>Tap to start</small>}</span>
             </button>
           )}
         </SceneStage>}
