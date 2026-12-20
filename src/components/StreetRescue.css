@@ -68,3 +68,6 @@
 .street-rescue[data-slow="true"] .rescue-location { background:#143858; border:1px solid #80deed; color:#d7fbff; }
 .street-rescue[data-slow="true"] .rescue-engine--moving .rescue-wheel { animation-duration:2.25s; }
 .street-rescue[data-slow="true"] .rescue-engine--moving .rescue-chassis { animation-duration:1.2s; }
+
+.welcome-rescue-shortcut { position:absolute; z-index:4; top:max(12px, env(safe-area-inset-top)); right:max(12px, env(safe-area-inset-right)); display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:7px 11px; border:2px solid #f7ce82; border-radius:12px; background:#a81e2d; color:#fff9e8; font:inherit; font-size:.86rem; font-weight:850; cursor:pointer; box-shadow:0 3px 0 #5e1524, 0 2px 10px #240e14a0; }
+.welcome-rescue-shortcut:focus-visible { outline:3px solid #ffdf89; outline-offset:3px; }

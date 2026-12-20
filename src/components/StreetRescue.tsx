@@ -10,7 +10,7 @@ const stops = [
   { en: 'Market', ko: '동네 시장', color: '#e5b0ba' },
   { en: 'Park', ko: '시흥 공원', color: '#a9c58d' },
 ];
-interface Props { onExit: () => void; korean: boolean; sound: boolean; onSpray: () => void; onClear: () => void }
+interface Props { onExit: () => void; exitLabel?: string; korean: boolean; sound: boolean; onSpray: () => void; onClear: () => void }
 
 function FireEngine({ driving }: { driving: boolean }) {
   return (
@@ -77,7 +77,7 @@ function Streets({ camera }: { camera: number }) {
   </>;
 }
 
-export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props) {
+export function StreetRescue({ onExit, exitLabel = 'Back to truck', korean, sound, onSpray, onClear }: Props) {
   const [s, dispatch] = useReducer(rescueReducer, initialRescue);
   const [typed, setTyped] = useState('');
   const [typeOpen, setTypeOpen] = useState(false);
@@ -145,7 +145,7 @@ export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props)
           <button className="rescue-music" disabled={!sound} type="button" onClick={toggleMusic} aria-label="Music" aria-pressed={sound && music}>
             {sound && music ? <Music2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
           </button>
-          <button type="button" onClick={onExit}>Back to truck</button>
+          <button type="button" onClick={onExit}>{exitLabel}</button>
         </div>
       </header>
       <div className="rescue-art">

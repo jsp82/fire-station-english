@@ -58,10 +58,11 @@ function makeClosedShutters(stationId: StationId): Record<string, ShutterState> 
 }
 
 export function App() {
-  const [started, setStarted] = useState(false);
-  const [mapOpen, setMapOpen] = useState(true);
-  const [arrived, setArrived] = useState(false);
-  const [streetRescue, setStreetRescue] = useState(false);
+  const [directRescue] = useState(() => new URLSearchParams(window.location.search).get('play') === 'rescue');
+  const [started, setStarted] = useState(directRescue);
+  const [mapOpen, setMapOpen] = useState(!directRescue);
+  const [arrived, setArrived] = useState(directRescue);
+  const [streetRescue, setStreetRescue] = useState(directRescue);
   const [characterId, setCharacterId] = useState<CharacterId>('hyunbin');
   const [stationId, setStationId] = useState<StationId>('siheung');
   const [view, setView] = useState<SceneView>('courtyard');
@@ -1131,7 +1132,7 @@ export function App() {
   };
 
   const routeKey = !started ? 'opening' : mapOpen ? 'map'
-    : streetRescue ? `rescue:${stationId}`
+    : streetRescue ? (view === 'inside-firetruck' ? `rescue:${stationId}` : 'rescue:quick')
     : `station:${stationId}:${view}${view === 'inside-firetruck' || view === 'inside-ambulance' ? `:${activeBayId}` : ''}`;
   const journey = {
     started, arrived, mapOpen, streetRescue, characterId, stationId, view,
@@ -1203,7 +1204,12 @@ export function App() {
 
   return (
     <div className="app-shell fs-flow">
-      {!started && <WelcomeOverlay onStart={handleStartAdventure} />}
+      {!started && <WelcomeOverlay onStart={handleStartAdventure} onRescue={() => {
+        setStarted(true);
+        setArrived(true);
+        setMapOpen(false);
+        launchStreetRescue();
+      }} />}
       {started && mapOpen && (
         <StationPicker
           current={arrived ? stationId : null}
@@ -1239,8 +1245,21 @@ export function App() {
 
         <main className={`fs-game-frame ${!streetRescue && view === 'courtyard' ? 'fs-courtyard' : ''}`}>
         {streetRescue ? (
-          <StreetRescue onExit={() => {
-            if (!backInGame(routeKey, previous => previous.startsWith('station:'))) handleRescueExit();
+          <StreetRescue exitLabel={routeKey === 'rescue:quick' ? 'Main menu' : 'Back to truck'} onExit={() => {
+            if (backInGame(routeKey, previous => previous === 'opening' || previous.startsWith('station:'))) return;
+            if (routeKey !== 'rescue:quick') { handleRescueExit(); return; }
+            if (directRescue) {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('play');
+              // A deep link has no local previous screen; clear only its route state.
+              window.history.replaceState(null, '', url);
+              window.location.replace(url);
+              return;
+            }
+            handleRescueExit();
+            setStarted(false);
+            setArrived(false);
+            setMapOpen(true);
           }} korean={showKoreanHint} sound={sfxEnabled} onSpray={handleRescueSpray} onClear={handleRescueClear} />
         ) : <SceneStage
           station={station}

@@ -1,12 +1,14 @@
 import React from 'react';
+import { Siren } from 'lucide-react';
 import { CHARACTER_ORDER, CHARACTERS } from '../data/stations';
 import { CharacterId } from '../types/game';
 
 interface WelcomeOverlayProps {
   onStart: (id: CharacterId) => void;
+  onRescue: () => void;
 }
 
-export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({ onStart }) => (
+export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({ onStart, onRescue }) => (
   <div
     className="welcome-overlay"
     role="dialog"
@@ -32,6 +34,9 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({ onStart }) => (
       alt=""
       fetchPriority="high"
     />
+    <button className="welcome-rescue-shortcut" type="button" onClick={onRescue} aria-label="Play Siheung Street Rescue">
+      <Siren size={18} aria-hidden="true" /> <span lang="ko">시흥 출동</span>
+    </button>
     <div className="welcome-scene">
       <h1 id="welcome-title" className="welcome-scene-title">
         <span>119 Fire Station</span>{' '}
