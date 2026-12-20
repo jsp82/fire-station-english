@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { Mic, MicOff, Music2, VolumeX } from 'lucide-react';
-import { FIRE_POSITIONS, initialRescue, parseRescueCommand, rescueReducer, STREET_END } from '../utils/rescueDriving';
+import { FIRE_POSITIONS, initialRescue, isNegatedRescueCommand, parseRescueCommand, rescueReducer, STREET_END } from '../utils/rescueDriving';
 import { useRescueMic } from '../utils/useRescueMic';
 import { useRescueAudio } from '../utils/useRescueAudio';
 import './StreetRescue.css';
@@ -84,6 +84,7 @@ export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props)
   const [heard, setHeard] = useState('');
   const complete = s.cleared.length === FIRE_POSITIONS.length;
   const onSpeech = useCallback((alternatives: string[]) => {
+    if (isNegatedRescueCommand(alternatives[0] ?? '')) { setHeard(alternatives[0]); return; }
     const understood = alternatives.map(text => ({ text, command: parseRescueCommand(text) })).find(a => a.command !== null);
     setHeard(understood?.text ?? alternatives[0] ?? '');
     if (understood?.command) dispatch(understood.command);
@@ -122,7 +123,7 @@ export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props)
     : s.notice === 'moving-spray' ? ['Stop first. Say “Stop!”', '먼저 “Stop!”이라고 말해요.']
     : s.notice === 'out-of-range' ? ['Get closer to the fire.', '불이 난 곳에 더 가까이 가요.']
     : s.direction && activeFire >= 0 ? ['Fire! Say “Stop!”', '불이 났어요! “Stop!”이라고 말해요.']
-    : !s.direction && activeFire >= 0 ? ['Say “Spray water!”', '“Spray water!”라고 말해요.']
+    : !s.direction && activeFire >= 0 ? ['Say “Water!”', '“Water!”라고 말해요.']
     : !reverse && missed ? ['You passed a fire. Say “Go back!”', '불을 지나쳤어요. “Go back!”이라고 말해요.']
     : s.direction ? ['Watch for smoke.', '연기가 보이는지 살펴봐요.']
     : s.notice === 'fire-out' ? ['Fire out! Say “Start!”', '불을 껐어요! “Start!”라고 말해요.']
@@ -192,7 +193,7 @@ export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props)
           {status === 'off' ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
         </button>
         <span role="status" className="rescue-mic-state">{{ off: 'Tap to turn on mic', starting: 'Starting microphone…', listening: 'Mic on · just speak', reconnecting: 'Reconnecting mic…' }[status]}</span>
-        <div className="rescue-phrases" aria-label="Voice commands"><span>Start!</span><span>Stop!</span><span>Go back!</span><span>Spray water!</span></div>
+        <div className="rescue-phrases" aria-label="Voice commands"><span>Start!</span><span>Stop!</span><span>Go back!</span><span>Water!</span></div>
         {error && <p role="alert" className="rescue-feedback">{error}</p>}
         {heard && <p className="rescue-feedback">Heard: “{heard}”{!parseRescueCommand(heard) ? ' · Try one of the four commands.' : ''}</p>}
         <button type="button" className="rescue-type-link" aria-expanded={typeOpen} onClick={() => { activate(); setTypeOpen(v => !v); }}>Type instead</button>

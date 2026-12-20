@@ -16,13 +16,21 @@ export type RescueAction = RescueCommand | 'restart' | 'finish-spray' | { second
 
 export const initialRescue: RescueState = { x: 155, direction: 0, cleared: [], spraying: null, notice: null };
 
+const normalizeCommand = (text: string) => text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+export function isNegatedRescueCommand(text: string): boolean {
+  return /\b(?:dont|do not|not|never|cannot|cant|wont)\b/.test(normalizeCommand(text));
+}
+
 export function parseRescueCommand(text: string): RescueCommand | null {
-  const phrase = text.toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim()
-    .replace(/^please /, '').replace(/ please$/, '');
-  if (/^(?:start(?: the (?:truck|engine)| driving| moving)?|go(?: forward| ahead)?|drive(?: the (?:fire )?truck)?|move forward)$/.test(phrase)) return 'start';
-  if (/^(?:stop(?: the (?:fire )?truck| driving| moving)?|pull over|brake)$/.test(phrase)) return 'stop';
-  if (/^(?:go back(?:ward|wards)?|back up|reverse(?: the (?:fire )?truck)?|turn around)$/.test(phrase)) return 'reverse';
-  if (/^(?:spray(?: (?:the )?water)?|put out the fire|use the hose)$/.test(phrase)) return 'spray';
+  const phrase = normalizeCommand(text)
+    .replace(/\b(?:uh+|um+|okay|ok|please|fucking)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!phrase || isNegatedRescueCommand(phrase)) return null;
+  // Stop is safe to accept with extra words, repeats, and isolated near-misses.
+  if (/\b(?:stop|brake|pull over|wait|hold on)\b/.test(phrase) || /^(?:(?:stap|stahp|top|stock|staff) ?)+$/.test(phrase)) return 'stop';
+  if (/\b(?:go back(?:ward|wards)?|back up|reverse|turn around)\b/.test(phrase) || /^(?:back|backwards?)$/.test(phrase)) return 'reverse';
+  if (/\b(?:spray|water|put out the fire|use the hose)\b/.test(phrase) || /^(?:watah|wotta|wadder|spray wat[ae]h|what er)$/.test(phrase)) return 'spray';
+  if (/^(?:start(?: (?:the )?(?:(?:fire )?(?:truck|engine)|driving|moving))?|go(?: forward| ahead)?|drive(?: (?:the )?(?:fire )?(?:truck|engine))?|move forward|let(?:s| us) go)$/.test(phrase)
+    || /\b(?:go for|go in|get in|lets drive|start up|go with) (?:a |the |our )?(?:fire engine|fire truck)\b/.test(phrase)) return 'start';
   return null;
 }
 
