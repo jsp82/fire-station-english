@@ -64,3 +64,7 @@
 .rescue-top-actions { display:flex; gap:5px; align-items:center; }
 .rescue-top .rescue-music { display:grid; place-items:center; min-width:38px; padding:6px; }
 .rescue-top .rescue-music[aria-pressed="false"] { opacity:.65; }
+
+.street-rescue[data-slow="true"] .rescue-location { background:#143858; border:1px solid #80deed; color:#d7fbff; }
+.street-rescue[data-slow="true"] .rescue-engine--moving .rescue-wheel { animation-duration:2.25s; }
+.street-rescue[data-slow="true"] .rescue-engine--moving .rescue-chassis { animation-duration:1.2s; }

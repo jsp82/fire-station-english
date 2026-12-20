@@ -95,19 +95,20 @@ export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props)
     dispatch('stop');
   }, []);
   const { status, error, start, mute } = useRescueMic(onSpeech, onPause, earlyBrake);
-  const { activate, music, toggleMusic } = useRescueAudio(sound, status !== 'off', s.direction, complete);
+  const slow = status !== 'off';
+  const { activate, music, toggleMusic } = useRescueAudio(sound, slow, s.direction, complete);
 
   useEffect(() => {
     if (!s.direction) return;
     let frame = 0, previous = performance.now();
     const move = (now: number) => {
-      dispatch({ seconds: Math.max(0, Math.min(0.08, (now - previous) / 1000)) });
+      dispatch({ seconds: Math.max(0, Math.min(0.08, (now - previous) / 1000)) * (slow ? .2 : 1) });
       previous = now;
       frame = requestAnimationFrame(move);
     };
     frame = requestAnimationFrame(move);
     return () => cancelAnimationFrame(frame);
-  }, [s.direction]);
+  }, [s.direction, slow]);
   useEffect(() => {
     if (s.spraying === null) return;
     onSpray();
@@ -137,7 +138,7 @@ export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props)
   const waterPath = sprayX === null ? '' : `M${nozzleX} 261 Q${(nozzleX + sprayX) / 2} 162 ${sprayX} 240`;
 
   return (
-    <section className="street-rescue" aria-label="Siheung Street Rescue" data-phase={complete ? 'complete' : s.spraying !== null ? 'spraying' : s.direction ? 'driving' : 'stopped'} data-distance={Math.round(s.x)}>
+    <section className="street-rescue" aria-label="Siheung Street Rescue" data-phase={complete ? 'complete' : s.spraying !== null ? 'spraying' : s.direction ? 'driving' : 'stopped'} data-distance={Math.round(s.x)} data-slow={slow}>
       <header className="rescue-top">
         <div><span className="rescue-kicker">119 · {korean ? '시흥 출동' : 'SIHEUNG DISPATCH'}</span><h2>Siheung Street Rescue</h2></div>
         <div className="rescue-top-actions">
@@ -185,7 +186,7 @@ export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props)
             <path d={waterPath} className="rescue-splash-dashes" stroke="#f3ffff" strokeWidth="3" strokeDasharray="7 9" />
           </g>}
         </svg>
-        <span className="rescue-location">{complete ? 'All clear' : reverse ? '◀ Reversing' : s.direction ? 'Driving ▶' : 'Stopped'}</span>
+        <span className="rescue-location">{complete ? 'All clear' : slow ? '◴ Slow motion' : reverse ? '◀ Reversing' : s.direction ? 'Driving ▶' : 'Stopped'}</span>
       </div>
       <footer className="rescue-footer">
         <div role="status"><strong>{tip[0]}</strong>{korean && <small lang="ko">{tip[1]}</small>}</div>
@@ -193,10 +194,10 @@ export function StreetRescue({ onExit, korean, sound, onSpray, onClear }: Props)
         {complete && <button type="button" onClick={() => { activate(); setHeard(''); dispatch('restart'); }}>Play again</button>}
       </footer>
       {!complete && <div className="rescue-controls">
-        <button className="rescue-mic" type="button" aria-label={status === 'off' ? 'Turn on open mic' : 'Turn off microphone'} aria-pressed={status !== 'off'} onClick={() => { activate(); if (status === 'off') start(); else mute(); }}>
-          {status === 'off' ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
+        <button className="rescue-mic" type="button" aria-label={slow ? 'Cancel listening' : 'Tap to speak'} aria-pressed={slow} onClick={() => { activate(); if (status === 'off') start(); else mute(); }}>
+          {slow ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
         </button>
-        <span role="status" className="rescue-mic-state">{{ off: 'Tap to turn on mic', starting: 'Starting microphone…', listening: 'Mic on · just speak', reconnecting: 'Reconnecting mic…' }[status]}</span>
+        <span role="status" className="rescue-mic-state">{{ off: 'Tap to speak', starting: 'Getting the mic ready…', listening: 'Listening…' }[status]}</span>
         <div className="rescue-phrases" aria-label="Voice commands"><span>Start!</span><span>Stop!</span><span>Go back!</span><span>Water!</span></div>
         {error && <p role="alert" className="rescue-feedback">{error}</p>}
         {heard && <p className="rescue-feedback">Heard: “{heard}”{!parseRescueCommand(heard) ? ' · Try one of the four commands.' : ''}</p>}

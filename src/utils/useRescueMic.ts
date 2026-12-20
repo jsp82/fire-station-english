@@ -2,16 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserSpeechRecognition, createEnglishRecognizer } from './audioEngine';
 import { makeRescueSpeechHandler } from './rescueDriving';
 
-type MicStatus = 'off' | 'starting' | 'listening' | 'reconnecting';
+type MicStatus = 'off' | 'starting' | 'listening';
 
 export function useRescueMic(onSpeech: (alternatives: string[]) => void, onPause: () => void, onEarlyStop: (text: string) => void) {
   const [status, setStatus] = useState<MicStatus>('off');
   const [error, setError] = useState('');
-  const active = useRef(false);
   const current = useRef<BrowserSpeechRecognition | null>(null);
   const timer = useRef<number | undefined>();
-  const stop = useCallback(() => {
-    active.current = false;
+  const release = useCallback(() => {
     window.clearTimeout(timer.current);
     const recognizer = current.current;
     current.current = null;
@@ -19,73 +17,74 @@ export function useRescueMic(onSpeech: (alternatives: string[]) => void, onPause
   }, []);
 
   const mute = useCallback(() => {
-    stop();
+    release();
     setStatus('off');
-    onPause();
-  }, [stop, onPause]);
+  }, [release]);
 
   const start = useCallback(() => {
-    if (active.current) return;
+    if (current.current || document.hidden) return;
     setError('');
-    active.current = true;
-    let shortSessions = 0;
-    const fail = (message: string) => {
-      mute();
-      setError(message);
-    };
-    const connect = () => {
-      if (!active.current || document.hidden) { mute(); return; }
-      const recognizer = createEnglishRecognizer();
-      if (!recognizer) { fail('Voice isn’t supported here. Try Chrome or type a command.'); return; }
-      recognizer.continuous = true;
-      recognizer.interimResults = true;
-      current.current = recognizer;
-      let started = 0;
-      const acceptSpeech = makeRescueSpeechHandler(onSpeech, onEarlyStop);
-      recognizer.onstart = () => {
+    const recognizer = createEnglishRecognizer();
+    if (!recognizer) {
+      setError('Voice isn’t supported here. Try Chrome or type a command.');
+      return;
+    }
+    current.current = recognizer;
+    recognizer.continuous = false;
+    recognizer.interimResults = true;
+    const timeout = (message: string, ms: number) => {
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => {
         if (current.current !== recognizer) return;
-        started = Date.now();
-        setStatus('listening');
-      };
-      recognizer.onresult = event => {
-        if (current.current === recognizer) acceptSpeech(event);
-      };
-      recognizer.onerror = ({ error: code }) => {
-        if (current.current !== recognizer || code === 'no-speech') return;
-        if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(code)) {
-          fail('Microphone unavailable. Allow mic access or type a command.');
-        } else {
-          fail('Voice connection stopped. Tap the mic to retry or type a command.');
-        }
-      };
-      recognizer.onend = () => {
-        if (current.current !== recognizer || !active.current) return;
-        current.current = null;
-        shortSessions = !started || Date.now() - started < 650 ? shortSessions + 1 : 0;
-        if (shortSessions >= 3) {
-          fail('Voice couldn’t stay on. Tap the mic to retry or type a command.');
-          return;
-        }
-        setStatus('reconnecting');
-        timer.current = window.setTimeout(connect, 320);
-      };
-      try { recognizer.start(); }
-      catch { fail('Couldn’t start the mic. Tap again or type a command.'); }
+        mute();
+        setError(message);
+      }, ms);
+    };
+    const acceptSpeech = makeRescueSpeechHandler(
+      alternatives => { onSpeech(alternatives); mute(); },
+      text => { onEarlyStop(text); mute(); },
+    );
+    recognizer.onstart = () => {
+      if (current.current !== recognizer) return;
+      setStatus('listening');
+      timeout('No command heard. Tap the mic to try again.', 8500);
+    };
+    recognizer.onresult = event => {
+      if (current.current === recognizer) acceptSpeech(event);
+    };
+    recognizer.onerror = ({ error: code }) => {
+      if (current.current !== recognizer) return;
+      mute();
+      if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(code)) {
+        setError('Microphone unavailable. Allow mic access or type a command.');
+      } else if (code === 'no-speech') {
+        setError('No voice heard. Tap to try again.');
+      } else {
+        setError('Voice connection stopped. Tap to retry or type a command.');
+      }
+    };
+    recognizer.onend = () => {
+      if (current.current !== recognizer) return;
+      current.current = null;
+      window.clearTimeout(timer.current);
+      setStatus('off');
     };
     setStatus('starting');
-    connect();
+    timeout('The microphone didn’t open. Tap to retry or type a command.', 12000);
+    try { recognizer.start(); }
+    catch { mute(); setError('Couldn’t start the mic. Tap again or type a command.'); }
   }, [mute, onSpeech, onEarlyStop]);
 
   useEffect(() => {
-    const hide = () => { if (document.hidden) mute(); };
-    const pagehide = () => mute();
+    const pagehide = () => { mute(); onPause(); };
+    const hide = () => { if (document.hidden) pagehide(); };
     document.addEventListener('visibilitychange', hide);
     window.addEventListener('pagehide', pagehide);
     return () => {
       document.removeEventListener('visibilitychange', hide);
       window.removeEventListener('pagehide', pagehide);
-      stop();
+      release();
     };
-  }, [mute, stop]);
+  }, [mute, onPause, release]);
   return { status, error, start, mute };
 }
