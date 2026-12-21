@@ -1,5 +1,6 @@
 import React from 'react';
 import { BoyPose, CharacterProfile } from '../types/game';
+import { ChromaMotionActor } from './ChromaMotionActor';
 
 interface BoyCharacterProps {
   character: CharacterProfile;
@@ -11,24 +12,33 @@ interface BoyCharacterProps {
 }
 
 /**
- * Articulated 5-layer Studio Ghibli gouache watercolor boy rig (장현빈 / 장태빈)
- * Features genuine alternating leg strides while walking, real shoulder-pivoted
- * hand waving, optional 119 helmet, water hose nozzle, and stethoscope!
+ * Real Studio Ghibli Watercolor AI Motion Video Loop Twin Character (Hyunbin / Taebin)
+ * Normalizes walk-vs-wave visual height so the boy NEVER grows or shrinks while walking!
  */
 export const BoyCharacter: React.FC<BoyCharacterProps> = ({
   character,
   pose,
   facing,
-  wearingHelmet,
   isTalking,
   scale = 1,
 }) => {
-  const isRiding = pose === 'riding';
+  const isWalking = pose === 'walking';
   const isSpraying = pose === 'spraying';
   const isListening = pose === 'listening';
-  const p = character.rigPrefix;
+  const isActiveWave =
+    pose === 'waving' || pose === 'talking' || pose === 'jumping' || isTalking;
 
+  const isTaebin = character.id === 'taebin';
+  const videoSrc = isWalking
+    ? `/assets/motion/${character.id}-walk.mp4`
+    : `/assets/motion/${character.id}-wave.mp4`;
+
+  // In walk video the boy faces right (+1); flip when walking left!
   const flipX = facing === 'left' ? -1 : 1;
+
+  // Normalize R2V walk clip height (which fills ~82% of frame) down to wave clip height (~66% of frame)
+  // so the boy's size stays 100% consistent when switching between idle/wave and walking!
+  const normalizedScale = isWalking ? 0.78 : 1.0;
 
   return (
     <div
@@ -36,9 +46,9 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
       style={{
         transform: `scale(${scale})`,
       }}
-      aria-label={`${character.nameKo} (${character.nameEn})`}
+      aria-label={`${character.nameEn} (${character.nameKo})`}
     >
-      {!isRiding && <div className="boy-ground-shadow" />}
+      <div className="boy-ground-shadow" />
 
       <div
         className="boy-flip-wrapper"
@@ -46,93 +56,24 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
           transform: `scaleX(${flipX})`,
         }}
       >
-        <div className={`boy-rig-stage ${isRiding ? 'riding-crop' : ''}`}>
-          {/* Articulated 5-Layer Ghibli Watercolor Rig */}
-          <img
-            src={`/assets/rig/${p}-leg-left.png`}
-            alt=""
-            className="rig-layer rig-leg-left"
-            draggable={false}
-          />
-          <img
-            src={`/assets/rig/${p}-leg-right.png`}
-            alt=""
-            className="rig-layer rig-leg-right"
-            draggable={false}
-          />
-          <img
-            src={`/assets/rig/${p}-arm-left.png`}
-            alt=""
-            className="rig-layer rig-arm-left"
-            draggable={false}
-          />
-          <img
-            src={`/assets/rig/${p}-arm-wave.png`}
-            alt=""
-            className="rig-layer rig-arm-wave"
-            draggable={false}
-          />
-          <img
-            src={`/assets/rig/${p}-body.png`}
-            alt={character.nameKo}
-            className="rig-layer rig-body"
-            draggable={false}
+        <div className="boy-motion-stage">
+          <ChromaMotionActor
+            videoSrc={videoSrc}
+            fallbackSrc={character.spriteSrc}
+            chromaColor={isTaebin ? 'magenta' : 'green'}
+            threshold={isTaebin ? 0.34 : 0.33}
+            playbackRate={isWalking ? 0.85 : isActiveWave ? 1.0 : 0.52}
+            contentScale={normalizedScale}
+            className="boy-chroma-actor"
+            alt={`${character.nameEn} (${character.nameKo})`}
           />
 
           {/* Cute Walking Dust Puff & Waving Sparkle */}
-          {!isRiding && <div className="boy-dust-puff" aria-hidden="true" />}
+          {isWalking && <div className="boy-dust-puff" aria-hidden="true" />}
           {pose === 'waving' && (
             <div className="boy-wave-sparkle" aria-hidden="true">
               ✨
             </div>
-          )}
-
-          {/* Painterly 119 Red Helmet Overlay */}
-          {wearingHelmet && (
-            <svg
-              viewBox="0 0 120 70"
-              className="boy-helmet-overlay"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M16 46 C18 10 100 10 102 46 Z"
-                fill="#D93D38"
-                stroke="#6E281C"
-                strokeWidth="3.5"
-              />
-              <path
-                d="M6 47 Q59 38 114 47 Q110 56 59 53 Q10 56 6 47 Z"
-                fill="#BC2D28"
-                stroke="#6E281C"
-                strokeWidth="3"
-              />
-              <path
-                d="M49 20 H69 L66 40 L59 44 L52 40 Z"
-                fill="#F7D459"
-                stroke="#855814"
-                strokeWidth="2.4"
-              />
-              <text
-                x="59"
-                y="35"
-                textAnchor="middle"
-                fill="#8C1D18"
-                fontSize="11"
-                fontWeight="800"
-                fontFamily="Fredoka, sans-serif"
-              >
-                119
-              </text>
-              <path
-                d="M29 29 Q38 19 48 21"
-                stroke="#F5A7A3"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                opacity="0.8"
-              />
-            </svg>
           )}
 
           {/* Fire Hose Nozzle Prop when Spraying Water */}
@@ -173,14 +114,12 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
         </div>
       </div>
 
-      {!isRiding && (
-        <div
-          className="boy-name-chip"
-          style={{ borderColor: character.shirtColor }}
-        >
-          {character.nameKo}
-        </div>
-      )}
+      <div
+        className="boy-name-chip"
+        style={{ borderColor: character.shirtColor }}
+      >
+        {character.nameEn} ({character.nameKo})
+      </div>
     </div>
   );
 };

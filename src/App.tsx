@@ -64,6 +64,7 @@ export function App() {
 
   const [boyX, setBoyX] = useState(STATIONS.siheung.boyStartX);
   const [boyY, setBoyY] = useState(STATIONS.siheung.boyGroundY);
+  const [walkDurationMs, setWalkDurationMs] = useState(1600);
   const [boyFacing, setBoyFacing] = useState<'left' | 'right'>('right');
   const [boyPose, setBoyPose] = useState<BoyPose>('idle');
   const [wearingHelmet, setWearingHelmet] = useState(false);
@@ -276,7 +277,7 @@ export function App() {
    * 3) Boy steps safely aside & FULL-BODY vehicle drives cleanly out onto courtyard!
    */
   const triggerShutterAndDriveOut = useCallback(
-    (bay: GarageBayConfig, stationForBay: StationId) => {
+    (bay: GarageBayConfig, stationForBay: StationId, arrivalDelayMs = 1500) => {
       const currentState = stateRef.current.shutterStates[bay.id] ?? 'closed';
       const vInfo = getVehicleInfo(bay);
       const targetSt = STATIONS[stationForBay];
@@ -284,13 +285,16 @@ export function App() {
 
       // If shutter is already open, ensure full-body vehicle is out & announce
       if (currentState === 'open') {
+        const dist = Math.abs(safeWatchX - stateRef.current.boyX);
+        const stepMs = Math.round(Math.max(1100, Math.min(2600, dist * 55)));
+        setWalkDurationMs(stepMs);
         setEmergedBayId(bay.id);
         setBoyFacing(bay.category === 'firetruck' ? 'left' : 'right');
         setBoyX(safeWatchX);
         setBoyY(targetSt.boyGroundY);
-        triggerTemporaryPose('waving', 1800, 'idle');
+        triggerTemporaryPose('walking', stepMs, 'waving');
         boySpeak(
-          `${vInfo.nameKo}!`,
+          `${vInfo.nameEn}!`,
           `Look! The ${vInfo.nameEn} is right here! ${vInfo.shortDescEn}`
         );
         return;
@@ -310,14 +314,17 @@ export function App() {
           'Ooh! Look! The shutter is rolling up! What is inside?'
         );
 
-        // Boy steps safely aside just before the full-body vehicle rolls out
+        // Boy steps smoothly aside before the full-body vehicle rolls out
         const stepAsideTimer = window.setTimeout(() => {
           if (stateRef.current.stationId !== stationForBay) return;
+          const distAside = Math.abs(safeWatchX - stateRef.current.boyX);
+          const asideMs = Math.round(Math.max(1200, Math.min(2200, distAside * 52)));
+          setWalkDurationMs(asideMs);
           setBoyFacing(safeWatchX < stateRef.current.boyX ? 'left' : 'right');
           setBoyX(safeWatchX);
           setBoyY(targetSt.boyGroundY);
-          triggerTemporaryPose('walking', 850, 'waving');
-        }, SHUTTER_OPEN_DURATION_MS - 650);
+          triggerTemporaryPose('walking', asideMs, 'waving');
+        }, SHUTTER_OPEN_DURATION_MS - 1250);
 
         // Step 3: After 3 seconds, FULL-BODY fire truck / ambulance drives out onto courtyard!
         const finishTimer = window.setTimeout(() => {
@@ -329,13 +336,13 @@ export function App() {
           playSfx('horn', stateRef.current.sfxEnabled);
           unlockBadge('shutter');
           boySpeak(
-            `Wow! ${vInfo.nameKo}!`,
+            `Wow! ${vInfo.nameEn}!`,
             `Ta-da! Here comes the ${vInfo.nameEn}! ${vInfo.shortDescEn}`
           );
         }, SHUTTER_OPEN_DURATION_MS);
 
         shutterTimersRef.current.push(stepAsideTimer, finishTimer);
-      }, 950);
+      }, arrivalDelayMs);
 
       shutterTimersRef.current.push(startTimer);
     },
@@ -392,19 +399,27 @@ export function App() {
     (bay: GarageBayConfig, targetStationId: StationId) => {
       clearShutterTimers();
       const targetStation = STATIONS[targetStationId];
+      const zoom = targetStation.cameraZoom ?? 1.2;
+      const zoomedBayX = Math.max(
+        10,
+        Math.min(90, 50 + (bay.xCenterPercent - 50) * zoom)
+      );
       const currentX = stateRef.current.boyX;
-      setBoyFacing(bay.xCenterPercent < currentX ? 'left' : 'right');
+      const dist = Math.abs(zoomedBayX - currentX);
+      const walkMs = Math.round(Math.max(1200, Math.min(3000, dist * 58)));
+      setWalkDurationMs(walkMs);
+      setBoyFacing(zoomedBayX < currentX ? 'left' : 'right');
       setView('courtyard');
       setZone(bay.category);
       setActiveBayId(bay.id);
       if (stateRef.current.emergedBayId && stateRef.current.emergedBayId !== bay.id) {
         setEmergedBayId(null);
       }
-      setBoyX(bay.xCenterPercent);
+      setBoyX(zoomedBayX);
       setBoyY(targetStation.boyGroundY - 2);
       playSfx('walk', stateRef.current.sfxEnabled);
-      triggerTemporaryPose('walking', 950, 'waving');
-      triggerShutterAndDriveOut(bay, targetStationId);
+      triggerTemporaryPose('walking', walkMs, 'waving');
+      triggerShutterAndDriveOut(bay, targetStationId, walkMs);
     },
     [clearShutterTimers, triggerShutterAndDriveOut, triggerTemporaryPose]
   );
@@ -563,22 +578,26 @@ export function App() {
 
         case 'walk_left':
         case 'walk_right': {
-          const delta = action === 'walk_left' ? -15 : 15;
+          const delta = action === 'walk_left' ? -18 : 18;
           const nextX = Math.max(10, Math.min(90, stateRef.current.boyX + delta));
+          const walkMs = 1500;
+          setWalkDurationMs(walkMs);
           setBoyFacing(action === 'walk_left' ? 'left' : 'right');
           setView('courtyard');
           setBoyX(nextX);
           setBoyY(curStation.boyGroundY - 2);
           playSfx('walk', sfxOn);
-          triggerTemporaryPose('walking', 950, 'idle');
+          triggerTemporaryPose('walking', walkMs, 'idle');
 
-          const nearbyBay = curStation.bays.find(
-            (b) => Math.abs(nextX - b.xCenterPercent) <= 10
-          );
+          const zoom = curStation.cameraZoom ?? 1.2;
+          const nearbyBay = curStation.bays.find((b) => {
+            const zX = 50 + (b.xCenterPercent - 50) * zoom;
+            return Math.abs(nextX - zX) <= 9;
+          });
           if (nearbyBay) {
             setActiveBayId(nearbyBay.id);
             setZone(nearbyBay.category);
-            triggerShutterAndDriveOut(nearbyBay, curStationId);
+            triggerShutterAndDriveOut(nearbyBay, curStationId, walkMs);
           } else {
             boySpeak(
               action === 'walk_left' ? 'Walking left!' : 'Walking right!',
@@ -699,7 +718,7 @@ export function App() {
           boySpeak('Strong fire hose!', 'The coiled fire hose is strong! Say spray water!');
           return;
 
-        // Enter either Ladder Fire Truck Interior OR Hose Fire Truck Interior!
+        // Enter either Ladder Fire Truck Interior OR Hose Fire Truck Interior! (No auto-helmet, interior-only!)
         case 'enter_firetruck': {
           const bay =
             curActiveBay?.category === 'firetruck'
@@ -711,15 +730,15 @@ export function App() {
           playSfx('door', sfxOn);
           setView(vInfo.interiorView);
           setZone('firetruck');
-          setWearingHelmet(true);
+          setWearingHelmet(false);
           setBoyFacing('right');
-          setBoyPose('riding');
+          setBoyPose('idle');
           unlockBadge('driver');
           boySpeak(
-            `Inside ${vInfo.nameKo}!`,
+            `Inside ${vInfo.nameEn}!`,
             bay.vehicleType === 'ladder'
-              ? 'Yay! I am inside the Ladder Fire Truck! Say raise the ladder or turn on the siren!'
-              : 'Yay! I am inside the Hose Fire Truck! Say spray water or turn on the siren!'
+              ? 'Yay! Welcome inside the Ladder Fire Truck! Tap or say turn on the siren, make an announcement, or drive!'
+              : 'Yay! Welcome inside the Hose Fire Truck! Tap or say turn on the siren, make an announcement, or drive!'
           );
           return;
         }
@@ -736,14 +755,15 @@ export function App() {
           playSfx('door', sfxOn);
           setView(vInfo.interiorView);
           setZone('ambulance');
+          setWearingHelmet(false);
           setBoyFacing('left');
           setBoyPose('idle');
           unlockBadge('medic');
           boySpeak(
-            `Inside ${vInfo.nameKo}!`,
+            `Inside ${vInfo.nameEn}!`,
             bay.vehicleType === 'hospital'
-              ? 'Welcome inside the green Hospital Ambulance! Look at the clean hospital bed and heart monitor!'
-              : 'Welcome inside the red 119 Ambulance! Look at the 119 first aid kit and stethoscope!'
+              ? 'Welcome inside the Hospital Ambulance! Tap or say turn on the siren, make an announcement, or drive!'
+              : 'Welcome inside the 119 Ambulance! Tap or say turn on the siren, make an announcement, or drive!'
           );
           return;
         }
@@ -752,6 +772,7 @@ export function App() {
           playSfx('door', sfxOn);
           setView('courtyard');
           setZone('center');
+          setWearingHelmet(false);
           setBoyY(curStation.boyGroundY);
           setBoyPose('idle');
           setActiveEffect(null);
@@ -772,12 +793,42 @@ export function App() {
           boySpeak('Soft hospital bed!', 'This soft blue hospital bed keeps patients cozy and safe on the way to the hospital!');
           return;
 
-        case 'turn_on_siren':
+        case 'turn_on_siren': {
+          const isHospitalView = stateRef.current.view === 'inside-hospital-ambulance';
           playSfx('siren', sfxOn);
-          triggerEffect({ type: 'siren' }, 2800);
+          triggerEffect({ type: 'siren' }, 3000);
           unlockBadge('siren');
-          boySpeak('Wee-woo! Siren!', 'Wee-woo! Wee-woo! The siren lights are flashing!');
+          boySpeak(
+            isHospitalView ? 'Green Siren!' : 'Wee-woo! Siren!',
+            isHospitalView
+              ? 'Wee-woo! The green hospital ambulance siren is flashing!'
+              : 'Wee-woo! Wee-woo! The 119 emergency siren is flashing!'
+          );
           return;
+        }
+
+        case 'announce_pa': {
+          const curView = stateRef.current.view;
+          const isAmb119 = curView === 'inside-119-ambulance';
+          const isHosp = curView === 'inside-hospital-ambulance';
+          const banner = isHosp
+            ? 'HOSPITAL AMBULANCE! PLEASE MAKE WAY!'
+            : isAmb119
+              ? '119 AMBULANCE! CLEAR THE ROAD!'
+              : '119 FIRE TRUCK! PLEASE MAKE WAY!';
+          const spoken = isHosp
+            ? 'Attention please! Hospital ambulance passing through! Patient on board, please stay safe!'
+            : isAmb119
+              ? 'Attention please! 119 ambulance coming through! Please clear the road!'
+              : 'Attention please! 119 fire truck coming through! Please make way!';
+
+          playSfx('announce', sfxOn);
+          triggerEffect({ type: 'announce', label: banner }, 4200);
+          window.setTimeout(() => {
+            boySpeak('PA Announcement!', spoken);
+          }, 420);
+          return;
+        }
 
         case 'honk_horn':
           playSfx('horn', sfxOn);
@@ -785,12 +836,21 @@ export function App() {
           boySpeak('Beep, beep! Honk!', 'Beep, beep! Honk, honk! The horn is loud!');
           return;
 
-        case 'drive_truck':
-          playSfx('horn', sfxOn);
-          setWearingHelmet(true);
-          triggerEffect({ type: 'sparkle', label: 'VROOM!' }, 2200);
-          boySpeak('Vroom! Let us drive!', 'Vroom, vroom! Hands on the big steering wheel!');
+        case 'drive_truck': {
+          const curView = stateRef.current.view;
+          const isAmb =
+            curView === 'inside-119-ambulance' ||
+            curView === 'inside-hospital-ambulance';
+          playSfx('drive', sfxOn);
+          triggerEffect({ type: 'driving', label: 'VROOM! GO 119!' }, 2700);
+          boySpeak(
+            isAmb ? 'Vroom! Ambulance go!' : 'Vroom! Fire truck go!',
+            isAmb
+              ? 'Vroom, vroom! The ambulance is rolling smoothly to help!'
+              : 'Vroom, vroom! Hands on the big steering wheel! Let us go rescue!'
+          );
           return;
+        }
 
         case 'use_radio':
           playSfx('radio', sfxOn);
@@ -799,7 +859,6 @@ export function App() {
           return;
 
         case 'spray_water':
-          setWearingHelmet(true);
           playSfx('water', sfxOn);
           triggerTemporaryPose('spraying', 2500, 'idle');
           triggerEffect({ type: 'water' }, 2500);
@@ -809,7 +868,6 @@ export function App() {
 
         case 'climb_ladder':
           setView('courtyard');
-          setWearingHelmet(true);
           playSfx('ladder', sfxOn);
           triggerTemporaryPose('climbing', 2900, 'idle');
           triggerEffect({ type: 'ladder' }, 2900);
@@ -1027,38 +1085,56 @@ export function App() {
     };
   }, [clearShutterTimers]);
 
+  // Full Touch Support (Req #3): Tapping any shutter directly walks over & opens it (or enters if already out!)
   const handleBayTap = useCallback(
     (bay: GarageBayConfig) => {
       playSfx('pop', stateRef.current.sfxEnabled);
       const state = stateRef.current.shutterStates[bay.id] ?? 'closed';
-      const prompt =
-        state === 'closed'
-          ? `Go to door ${bay.bayNumber}!`
-          : bay.category === 'firetruck'
-            ? 'Get in the fire truck!'
-            : 'Go inside the ambulance!';
-      boySpeak(`Say: "${prompt}"`, `Tap the mic and say: "${prompt}"`);
+      if (state === 'open' && stateRef.current.emergedBayId === bay.id) {
+        executeAction(
+          bay.category === 'firetruck' ? 'enter_firetruck' : 'enter_ambulance'
+        );
+        return;
+      }
+      walkBoyToBay(bay, stateRef.current.stationId);
     },
-    [boySpeak]
+    [executeAction, walkBoyToBay]
   );
 
+  // Tap emerged fire truck / ambulance directly to hop inside!
   const handleEmergedVehicleTap = useCallback(
     (bay: GarageBayConfig) => {
       playSfx('pop', stateRef.current.sfxEnabled);
-      const vInfo = getVehicleInfo(bay);
-      const prompt =
-        bay.category === 'firetruck'
-          ? `Get in the ${vInfo.nameEn.toLowerCase()}!`
-          : `Go inside the ${vInfo.nameEn.toLowerCase()}!`;
-      boySpeak(`Say: "${prompt}"`, `Want to go inside? Say: "${prompt}"`);
+      setActiveBayId(bay.id);
+      executeAction(
+        bay.category === 'firetruck' ? 'enter_firetruck' : 'enter_ambulance'
+      );
     },
-    [boySpeak]
+    [executeAction]
   );
 
+  // Tap station lobby door directly to enter and meet Firefighter + 119 Paramedic!
   const handleLobbyTap = useCallback(() => {
     playSfx('pop', stateRef.current.sfxEnabled);
-    boySpeak('Say: "Go inside!"', 'Meet the firefighter and paramedic! Say: "Go inside the fire station!"');
-  }, [boySpeak]);
+    executeAction('enter_station');
+  }, [executeAction]);
+
+  // Tap anywhere on the sunlit driveway to walk the boy smoothly at constant kid-walking speed!
+  const handleCourtyardTap = useCallback(
+    (xPercent: number) => {
+      const curSt = STATIONS[stateRef.current.stationId];
+      const currentX = stateRef.current.boyX;
+      const dist = Math.abs(xPercent - currentX);
+      const walkMs = Math.round(Math.max(1000, Math.min(3200, dist * 58)));
+      setWalkDurationMs(walkMs);
+      setBoyFacing(xPercent < currentX ? 'left' : 'right');
+      setBoyX(xPercent);
+      setBoyY(curSt.boyGroundY);
+      playSfx('walk', stateRef.current.sfxEnabled);
+      triggerTemporaryPose('walking', walkMs, 'idle');
+    },
+    [triggerTemporaryPose]
+  );
 
   const handleListenExample = useCallback((phrase: string) => {
     playSfx('pop', stateRef.current.sfxEnabled);
@@ -1111,6 +1187,7 @@ export function App() {
           activeBay={activeBay}
           boyX={boyX}
           boyY={boyY}
+          walkDurationMs={walkDurationMs}
           boyFacing={boyFacing}
           boyPose={boyPose}
           wearingHelmet={wearingHelmet}
@@ -1140,17 +1217,19 @@ export function App() {
           onBayTap={handleBayTap}
           onLobbyTap={handleLobbyTap}
           onEmergedVehicleTap={handleEmergedVehicleTap}
+          onCourtyardTap={handleCourtyardTap}
+          onTriggerAction={executeAction}
         />
 
         {showHintsOpen && (
-          <div className="floating-hints-popover" role="dialog" aria-label="3가지 영어 말하기 예시">
+          <div className="floating-hints-popover" role="dialog" aria-label="English Examples (영어 예시)">
             <div className="popover-head">
-              <strong>💡 이렇게 영어로 말해보세요!</strong>
+              <strong>💡 Speak or Tap! (영어 예시 3가지)</strong>
               <button
                 type="button"
                 className="mini-close"
                 onClick={() => setShowHintsOpen(false)}
-                aria-label="닫기"
+                aria-label="Close"
               >
                 <X size={16} />
               </button>
@@ -1161,12 +1240,15 @@ export function App() {
                   key={`${item.id}-${idx}`}
                   type="button"
                   className="hint-phrase-row"
-                  onClick={() => handleListenExample(item.english)}
+                  onClick={() => {
+                    setShowHintsOpen(false);
+                    executeAction(item.id);
+                  }}
                 >
                   <span className="hint-emoji">{item.emoji}</span>
                   <span className="hint-texts">
                     <strong>&ldquo;{item.english}&rdquo;</strong>
-                    <small>{item.korean}</small>
+                    <small>({item.korean})</small>
                   </span>
                   <span className="hint-speaker-icon">
                     <Volume2 size={16} />
@@ -1178,21 +1260,21 @@ export function App() {
         )}
 
         {showSettingsOpen && (
-          <div className="floating-settings-popover" role="dialog" aria-label="설정">
+          <div className="floating-settings-popover" role="dialog" aria-label="Settings (설정)">
             <div className="popover-head">
-              <strong>⚙️ 설정 · 부모님 메뉴</strong>
+              <strong>⚙️ Settings (설정)</strong>
               <button
                 type="button"
                 className="mini-close"
                 onClick={() => setShowSettingsOpen(false)}
-                aria-label="닫기"
+                aria-label="Close"
               >
                 <X size={16} />
               </button>
             </div>
 
             <div className="settings-section">
-              <span className="settings-label">캐릭터 바꾸기</span>
+              <span className="settings-label">Character (캐릭터 바꾸기)</span>
               <div className="settings-row">
                 {CHARACTER_ORDER.map((cid) => {
                   const c = CHARACTERS[cid];
@@ -1201,10 +1283,14 @@ export function App() {
                       key={cid}
                       type="button"
                       className={`settings-chip ${characterId === cid ? 'active' : ''}`}
-                      onClick={() => setCharacterId(cid)}
+                      onClick={() => {
+                        setCharacterId(cid);
+                        setSpeechSpeaker('boy');
+                        setSpeechBubble(`Hi! I am ${c.nameEn}!`);
+                      }}
                     >
                       <i style={{ backgroundColor: c.shirtColor }} />
-                      {c.nameKo}
+                      {c.nameEn} ({c.nameKo})
                     </button>
                   );
                 })}
@@ -1217,7 +1303,7 @@ export function App() {
                 className={`settings-chip ${slowSpeech ? 'active' : ''}`}
                 onClick={() => setSlowSpeech((s) => !s)}
               >
-                {slowSpeech ? '🐢 느린 영어 ON' : '🐇 보통 속도'}
+                {slowSpeech ? '🐢 Slow ON (느린 영어)' : '🐇 Normal (보통 속도)'}
               </button>
               <button
                 type="button"
@@ -1225,7 +1311,7 @@ export function App() {
                 onClick={() => setSfxEnabled((s) => !s)}
               >
                 {sfxEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-                효과음 {sfxEnabled ? 'ON' : 'OFF'}
+                Sound {sfxEnabled ? 'ON' : 'OFF'} (효과음)
               </button>
               <button
                 type="button"
@@ -1236,7 +1322,7 @@ export function App() {
                 }}
               >
                 <Award size={14} />
-                스탬프 {earnedBadges.length}/{EXPLORER_BADGES.length}
+                Stamps {earnedBadges.length}/{EXPLORER_BADGES.length} (스탬프)
               </button>
             </div>
 
@@ -1246,10 +1332,10 @@ export function App() {
                 type="text"
                 value={typedInput}
                 onChange={(e) => setTypedInput(e.target.value)}
-                placeholder='마이크 없을 때 영어 입력 (예: Go to the fire truck!)'
-                aria-label="영어 명령어 직접 입력"
+                placeholder="Type English (영어 입력: Turn on the siren!)"
+                aria-label="Type English command (영어 명령어 입력)"
               />
-              <button type="submit" aria-label="전송">
+              <button type="submit" aria-label="Send">
                 <Send size={15} />
               </button>
             </form>
@@ -1257,7 +1343,7 @@ export function App() {
         )}
       </main>
 
-      {/* Bottom Dock: ONLY the Big Voice Microphone Button */}
+      {/* Bottom Dock: ONLY the Big Voice Microphone Button (English Primary + Korean) */}
       <footer className="voice-only-footer">
         <button
           type="button"
@@ -1281,8 +1367,8 @@ export function App() {
             )}
           </span>
           <span className="solo-voice-labels">
-            <strong>{isListening ? '듣고 있어요...' : '영어로 말하기'}</strong>
-            <small>{isListening ? 'Speak in English!' : 'Tap & Speak!'}</small>
+            <strong>{isListening ? 'Listening...' : 'Speak English!'}</strong>
+            <small>{isListening ? '(듣고 있어요...)' : '(영어로 말하기)'}</small>
           </span>
         </button>
 

@@ -75,7 +75,7 @@ export const AMBULANCE_TYPES: Record<AmbulanceType, VehicleTypeInfo> = {
     nameEn: '119 Ambulance',
     nameKo: '119 앰뷸런스',
     emoji: '🚑',
-    shortDescEn: 'Red 119 fire station ambulance that rushes to help!',
+    shortDescEn: 'Yellow and red 119 ambulance that rushes to help!',
     badgeColor: '#e11d48',
     spriteSrc: '/assets/vehicles/amb-119.png',
     interiorImage: '/assets/inside-ambulance.jpg',
@@ -88,7 +88,7 @@ export const AMBULANCE_TYPES: Record<AmbulanceType, VehicleTypeInfo> = {
     nameEn: 'Hospital Ambulance',
     nameKo: '병원용 앰뷸런스',
     emoji: '🏥',
-    shortDescEn: 'Green hospital ambulance that takes patients safely to the hospital!',
+    shortDescEn: 'Green-light hospital ambulance that takes patients safely to the hospital!',
     badgeColor: '#10b981',
     spriteSrc: '/assets/vehicles/amb-hospital.png',
     interiorImage: '/assets/inside-hospital-ambulance.jpg',
@@ -116,6 +116,8 @@ export const STATIONS: Record<StationId, StationConfig> = {
     badgeEmoji: '🏛️',
     themeColor: '#dc2626',
     courtyardImage: '/assets/station-siheung.jpg',
+    cameraZoom: 1.24,
+    cameraOriginY: 88,
     signboard: { left: 31.2, top: 28.9, width: 37.6, height: 6.3 },
     lobbyRect: { left: 78.3, top: 61.5, width: 9.2, height: 20.2 },
     boyStartX: 50,
@@ -174,6 +176,8 @@ export const STATIONS: Record<StationId, StationConfig> = {
     badgeEmoji: '🌸',
     themeColor: '#ea580c',
     courtyardImage: '/assets/station-mokgam.jpg',
+    cameraZoom: 1.22,
+    cameraOriginY: 90,
     signboard: { left: 32.3, top: 37.8, width: 33.4, height: 10.2 },
     lobbyRect: { left: 14.6, top: 62.0, width: 13.8, height: 21.6 },
     boyStartX: 52,
@@ -223,6 +227,8 @@ export const STATIONS: Record<StationId, StationConfig> = {
     badgeEmoji: '🏙️',
     themeColor: '#0284c7',
     courtyardImage: '/assets/station-songdo.jpg',
+    cameraZoom: 1.18,
+    cameraOriginY: 88,
     signboard: { left: 35.8, top: 29.6, width: 29.8, height: 6.4 },
     lobbyRect: { left: 81.2, top: 61.5, width: 9.8, height: 17.6 },
     boyStartX: 50,
@@ -290,6 +296,8 @@ export const STATIONS: Record<StationId, StationConfig> = {
     badgeEmoji: '🗼',
     themeColor: '#d97706',
     courtyardImage: '/assets/station-daegu.jpg',
+    cameraZoom: 1.16,
+    cameraOriginY: 90,
     signboard: { left: 38.5, top: 35.6, width: 23.0, height: 6.4 },
     lobbyRect: { left: 41.2, top: 60.0, width: 17.6, height: 21.5 },
     boyStartX: 50,
@@ -337,17 +345,19 @@ export const STATIONS: Record<StationId, StationConfig> = {
       'Welcome to Daegu Dalseo Fire Station! Two fire trucks on the left and two ambulances on the right!',
   },
 
-  // 5. 인천강서소방서: 6 Bays Grand HQ
+  // 5. 인천서부소방서: 6 Bays Grand HQ
   incheon: {
     id: 'incheon',
-    nameEn: 'Incheon Gangseo Fire Station',
-    nameKo: '인천강서소방서',
-    shortKo: '인천강서',
-    regionKo: '인천 강서',
+    nameEn: 'Incheon Seobu Fire Station',
+    nameKo: '인천서부소방서',
+    shortKo: '인천서부',
+    regionKo: '인천 서구',
     summaryKo: '셔터 6개 본부형 · 사다리·호스 소방차 · 119·병원 앰뷸런스',
     badgeEmoji: '✈️',
     themeColor: '#0f766e',
     courtyardImage: '/assets/station-incheon.jpg',
+    cameraZoom: 1.16,
+    cameraOriginY: 88,
     signboard: { left: 31.4, top: 31.0, width: 37.2, height: 7.4 },
     lobbyRect: { left: 9.0, top: 61.5, width: 10.6, height: 18.0 },
     boyStartX: 52,
@@ -356,7 +366,7 @@ export const STATIONS: Record<StationId, StationConfig> = {
       {
         id: 'bay-1',
         bayNumber: 1,
-        codeKo: '강서-1',
+        codeKo: '서부-1',
         category: 'firetruck',
         vehicleType: 'ladder',
         xCenterPercent: 26.4,
@@ -365,7 +375,7 @@ export const STATIONS: Record<StationId, StationConfig> = {
       {
         id: 'bay-2',
         bayNumber: 2,
-        codeKo: '강서-2',
+        codeKo: '서부-2',
         category: 'firetruck',
         vehicleType: 'hose',
         xCenterPercent: 38.1,
@@ -374,7 +384,7 @@ export const STATIONS: Record<StationId, StationConfig> = {
       {
         id: 'bay-3',
         bayNumber: 3,
-        codeKo: '강서-3',
+        codeKo: '서부-3',
         category: 'firetruck',
         vehicleType: 'hose',
         xCenterPercent: 50.0,
@@ -383,7 +393,7 @@ export const STATIONS: Record<StationId, StationConfig> = {
       {
         id: 'bay-4',
         bayNumber: 4,
-        codeKo: '강서-4',
+        codeKo: '서부-4',
         category: 'ambulance',
         vehicleType: 'amb119',
         xCenterPercent: 61.8,
@@ -392,7 +402,7 @@ export const STATIONS: Record<StationId, StationConfig> = {
       {
         id: 'bay-5',
         bayNumber: 5,
-        codeKo: '강서-5',
+        codeKo: '서부-5',
         category: 'ambulance',
         vehicleType: 'hospital',
         xCenterPercent: 73.5,
@@ -401,16 +411,16 @@ export const STATIONS: Record<StationId, StationConfig> = {
       {
         id: 'bay-6',
         bayNumber: 6,
-        codeKo: '강서-6',
+        codeKo: '서부-6',
         category: 'ambulance',
         vehicleType: 'amb119',
         xCenterPercent: 85.3,
         shutterRect: { left: 80.3, top: 57.2, width: 10.0, height: 22.4 },
       },
     ],
-    welcomeBubble: 'Incheon Gangseo!',
+    welcomeBubble: 'Incheon Seobu!',
     welcomeSpeech:
-      'Whoa! Incheon Gangseo Fire Station has six big shutters! Say which door to open!',
+      'Whoa! Incheon Seobu Fire Station has six big shutters! Tap or say which door to open!',
   },
 };
 
@@ -464,24 +474,24 @@ export function getThreeExampleActions(
   if (view === 'inside-ladder-truck') {
     return [
       {
-        id: 'raise_ladder',
-        english: 'Raise the ladder!',
-        korean: '사다리를 높이 올려보자!',
-        emoji: '⬆️',
-        accent: 'amber',
-      },
-      {
         id: 'turn_on_siren',
         english: 'Turn on the siren!',
-        korean: '사이렌을 켜자!',
+        korean: '싸이렌을 울려보자!',
         emoji: '🚨',
         accent: 'red',
       },
       {
-        id: 'exit_vehicle',
-        english: 'Get out of the truck!',
-        korean: '사다리 소방차에서 내리자!',
-        emoji: '🚪',
+        id: 'announce_pa',
+        english: 'Make an announcement!',
+        korean: '안내 방송 멘트를 해보자!',
+        emoji: '📢',
+        accent: 'amber',
+      },
+      {
+        id: 'drive_truck',
+        english: 'Drive the fire truck!',
+        korean: '소방차를 움직여보자!',
+        emoji: '🚒',
         accent: 'blue',
       },
     ];
@@ -491,25 +501,25 @@ export function getThreeExampleActions(
   if (view === 'inside-hose-truck') {
     return [
       {
-        id: 'spray_water',
-        english: 'Spray water!',
-        korean: '소방호스 물을 뿌려보자!',
-        emoji: '💦',
-        accent: 'blue',
-      },
-      {
         id: 'turn_on_siren',
         english: 'Turn on the siren!',
-        korean: '사이렌을 켜자!',
+        korean: '싸이렌을 울려보자!',
         emoji: '🚨',
         accent: 'red',
       },
       {
-        id: 'exit_vehicle',
-        english: 'Get out of the truck!',
-        korean: '호스 소방차에서 내리자!',
-        emoji: '🚪',
+        id: 'announce_pa',
+        english: 'Make an announcement!',
+        korean: '안내 방송 멘트를 해보자!',
+        emoji: '📢',
         accent: 'amber',
+      },
+      {
+        id: 'drive_truck',
+        english: 'Drive the fire truck!',
+        korean: '소방차를 움직여보자!',
+        emoji: '🚒',
+        accent: 'blue',
       },
     ];
   }
@@ -518,25 +528,25 @@ export function getThreeExampleActions(
   if (view === 'inside-119-ambulance') {
     return [
       {
-        id: 'touch_first_aid',
-        english: 'Touch the first aid kit!',
-        korean: '119 구급상자를 열어보자!',
-        emoji: '🩹',
+        id: 'turn_on_siren',
+        english: 'Turn on the siren!',
+        korean: '119 싸이렌을 울려보자!',
+        emoji: '🚨',
         accent: 'red',
       },
       {
-        id: 'listen_heart',
-        english: 'Listen to my heart!',
-        korean: '내 심장 소리를 들어보자!',
-        emoji: '🩺',
-        accent: 'emerald',
+        id: 'announce_pa',
+        english: 'Make an announcement!',
+        korean: '길 비켜달라고 안내 멘트하자!',
+        emoji: '📢',
+        accent: 'amber',
       },
       {
-        id: 'exit_vehicle',
-        english: 'Get out of the ambulance!',
-        korean: '119 앰뷸런스에서 내리자!',
-        emoji: '🚪',
-        accent: 'blue',
+        id: 'drive_truck',
+        english: 'Drive the ambulance!',
+        korean: '119 구급차를 출발시켜보자!',
+        emoji: '🚑',
+        accent: 'emerald',
       },
     ];
   }
@@ -545,25 +555,25 @@ export function getThreeExampleActions(
   if (view === 'inside-hospital-ambulance') {
     return [
       {
-        id: 'check_hospital_bed',
-        english: 'Check the hospital bed!',
-        korean: '병원용 침대를 살펴보자!',
-        emoji: '🛏️',
+        id: 'turn_on_siren',
+        english: 'Turn on the siren!',
+        korean: '녹색 경광등 싸이렌을 켜자!',
+        emoji: '🚨',
         accent: 'emerald',
       },
       {
-        id: 'listen_heart',
-        english: 'Listen to my heart!',
-        korean: '심장 모니터를 확인하자!',
-        emoji: '🩺',
-        accent: 'blue',
+        id: 'announce_pa',
+        english: 'Make an announcement!',
+        korean: '병원 이송 안내 멘트를 해보자!',
+        emoji: '📢',
+        accent: 'amber',
       },
       {
-        id: 'exit_vehicle',
-        english: 'Get out of the ambulance!',
-        korean: '병원용 앰뷸런스에서 내리자!',
-        emoji: '🚪',
-        accent: 'amber',
+        id: 'drive_truck',
+        english: 'Drive the ambulance!',
+        korean: '병원용 구급차를 출발시켜보자!',
+        emoji: '🏥',
+        accent: 'blue',
       },
     ];
   }

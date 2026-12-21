@@ -812,6 +812,199 @@
         color: var(--ink);
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
       }
+
+      /* ==================== HERO RIGS: FIREFIGHTER & PARAMEDIC ==================== */
+      .heroes-stage {
+        position: relative;
+        width: 100%;
+        height: 360px;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 4px solid #ffffff;
+        box-shadow: 0 0 0 2.5px var(--warm-border), 0 14px 30px rgba(72, 46, 18, 0.16);
+        background: linear-gradient(180deg, #fdf3df 0%, #f4e2c6 62%, #dcc09b 62%, #c9a77e 100%);
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-evenly;
+        padding: 0 16px 22px;
+      }
+
+      .heroes-window-bg {
+        position: absolute;
+        top: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 56%;
+        height: 126px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #9dd3f7 0%, #dff4ff 100%);
+        border: 6px solid #8c6244;
+        opacity: 0.65;
+        pointer-events: none;
+      }
+
+      .hero-slot {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 5;
+      }
+
+      .hero-role-pill {
+        margin-bottom: 6px;
+        padding: 4px 13px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 2.5px solid #ea580c;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.95rem;
+        color: #9a3412;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      }
+
+      .hero-role-pill.pm {
+        border-color: #dc2626;
+        color: #1e293b;
+      }
+
+      .hero-speech-tag {
+        position: absolute;
+        top: -2px;
+        left: calc(100% - 14px);
+        background: #ffffff;
+        border: 2.5px solid #f59e0b;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-family: 'Fredoka', sans-serif;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #b45309;
+        white-space: nowrap;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: all 0.22s ease;
+        z-index: 10;
+      }
+
+      .hero-speech-tag.show {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .hero-rig {
+        position: relative;
+        width: 146px;
+        height: 282px; /* Matches 284:550 watercolor sprite ratio */
+        --hero-speed: 0.52s;
+      }
+
+      .hero-rig.slow {
+        --hero-speed: 1.08s;
+      }
+
+      .hero-rig-shadow {
+        position: absolute;
+        bottom: 3px;
+        left: 44%;
+        transform: translateX(-50%);
+        width: 62%;
+        height: 16px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, rgba(66, 46, 28, 0.36) 0%, transparent 75%);
+      }
+
+      .hero-part {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+        filter: drop-shadow(0 3px 4px rgba(58, 38, 22, 0.16));
+      }
+
+      .hero-leg-left  { z-index: 1; transform-origin: 34% 55%; }
+      .hero-leg-right { z-index: 2; transform-origin: 54% 55%; }
+      .hero-arm-wave  { z-index: 3; transform-origin: 64% 26%; }
+      .hero-body      { z-index: 4; transform-origin: 44% 52%; }
+
+      /* Hero Idle Breathing */
+      .hero-rig.mode-idle .hero-body,
+      .hero-rig.mode-idle .hero-arm-wave {
+        animation: rigBreathe 2.8s ease-in-out infinite;
+      }
+
+      /* Hero Waving Hand Animation */
+      .hero-rig.mode-waving .hero-arm-wave {
+        animation: heroWaveArm var(--hero-speed) ease-in-out infinite;
+      }
+      .hero-rig.mode-waving .hero-body {
+        animation: heroWaveBody calc(var(--hero-speed) * 2) ease-in-out infinite;
+      }
+      @keyframes heroWaveArm {
+        0%, 100% { transform: rotate(-12deg); }
+        50% { transform: rotate(15deg); }
+      }
+      @keyframes heroWaveBody {
+        0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+        50% { transform: rotate(2deg) translateY(-3px); }
+      }
+
+      /* Hero Walking / Ready-to-Rescue Animation */
+      .hero-rig.mode-walking {
+        animation: heroWalkBob var(--hero-speed) ease-in-out infinite;
+      }
+      .hero-rig.mode-walking .hero-leg-left {
+        animation: heroStrideA var(--hero-speed) ease-in-out infinite;
+      }
+      .hero-rig.mode-walking .hero-leg-right {
+        animation: heroStrideB var(--hero-speed) ease-in-out infinite;
+      }
+      .hero-rig.mode-walking .hero-arm-wave {
+        animation: heroArmWalk var(--hero-speed) ease-in-out infinite;
+      }
+      @keyframes heroWalkBob {
+        0%, 50%, 100% { transform: translateY(0); }
+        25%, 75% { transform: translateY(-6px); }
+      }
+      @keyframes heroStrideA {
+        0%, 100% { transform: rotate(-15deg); }
+        50% { transform: rotate(15deg); }
+      }
+      @keyframes heroStrideB {
+        0%, 100% { transform: rotate(15deg); }
+        50% { transform: rotate(-15deg); }
+      }
+      @keyframes heroArmWalk {
+        0%, 100% { transform: rotate(12deg); }
+        50% { transform: rotate(26deg); }
+      }
+
+      /* Hero Cheer / Jump High-Five Animation */
+      .hero-rig.mode-cheer {
+        animation: heroCheerJump 0.65s ease-in-out infinite;
+      }
+      .hero-rig.mode-cheer .hero-arm-wave {
+        animation: heroWaveArm 0.34s ease-in-out infinite;
+      }
+      @keyframes heroCheerJump {
+        0%, 100% { transform: translateY(0); }
+        45% { transform: translateY(-18px); }
+      }
+
+      .hero-sparkle {
+        position: absolute;
+        top: 10%;
+        right: -6px;
+        font-size: 1.4rem;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .hero-rig.mode-waving .hero-sparkle,
+      .hero-rig.mode-cheer .hero-sparkle {
+        animation: sparklePop 0.75s ease-in-out infinite;
+      }
     </style>
   </head>
   <body>
@@ -835,6 +1028,55 @@
           <button type="button" class="sfx-btn" id="btnSfx" onclick="toggleSfx()">🔊 효과음 ON</button>
         </div>
       </header>
+
+      <!-- NEW HERO CARD: FIREFIGHTER & PARAMEDIC APPEARANCE & ANIMATIONS -->
+      <section class="card" id="heroesCard">
+        <div class="card-head">
+          <h2><span class="num-badge" style="background:#059669">★</span> 소방대원 &amp; 구급대원의 모습과 움직임 (수채화풍)</h2>
+          <div class="btn-row">
+            <button type="button" class="act-btn primary" onclick="playHeroAction('wave')">👋 둘 다 손 흔들기</button>
+            <button type="button" class="act-btn blue" onclick="playHeroAction('walk')">🚶 둘 다 걷기/출동</button>
+            <button type="button" class="act-btn" onclick="playHeroAction('cheer')">🙌 하이파이브 점프!</button>
+            <button type="button" class="act-btn" id="btnHeroSlow" onclick="toggleHeroSlow()">🐢 천천히</button>
+            <button type="button" class="act-btn" onclick="playHeroAction('idle')">⏹️ 멈춤</button>
+          </div>
+        </div>
+        <p class="card-desc">
+          배경과 동일한 동화 수채화풍의 <strong>소방대원(주황 방화복 + 빨간 헬멧)</strong>과 사진 스타일로 구현한 <strong>119 구급대원(검정 119 모자 + 주황 활동복 + 검정 구급조끼·빨간 파우치)</strong>입니다. 손 흔들기·걷기·하이파이브 움직임을 확인해보세요!
+        </p>
+
+        <div class="heroes-stage">
+          <div class="heroes-window-bg"></div>
+
+          <!-- 소방대원 (Firefighter) -->
+          <div class="hero-slot">
+            <div class="hero-role-pill">🧑‍🚒 소방대원 (Firefighter)</div>
+            <div class="hero-speech-tag show" id="ffSpeech">Hello! 119!</div>
+            <div class="hero-rig mode-waving" id="ffRig">
+              <div class="hero-rig-shadow"></div>
+              <img class="hero-part hero-leg-left"  src="/preview-assets/ff-leg-left.png"  alt="" />
+              <img class="hero-part hero-leg-right" src="/preview-assets/ff-leg-right.png" alt="" />
+              <img class="hero-part hero-arm-wave"  src="/preview-assets/ff-arm-wave.png"  alt="" />
+              <img class="hero-part hero-body"      src="/preview-assets/ff-body.png"      alt="소방대원" />
+              <div class="hero-sparkle">✨</div>
+            </div>
+          </div>
+
+          <!-- 구급대원 (Paramedic) -->
+          <div class="hero-slot">
+            <div class="hero-role-pill pm">🩺 구급대원 (Paramedic)</div>
+            <div class="hero-speech-tag show" id="pmSpeech">Hi! Stay safe!</div>
+            <div class="hero-rig mode-waving" id="pmRig">
+              <div class="hero-rig-shadow"></div>
+              <img class="hero-part hero-leg-left"  src="/preview-assets/pm-leg-left.png?v=2"  alt="" />
+              <img class="hero-part hero-leg-right" src="/preview-assets/pm-leg-right.png?v=2" alt="" />
+              <img class="hero-part hero-arm-wave"  src="/preview-assets/pm-arm-wave.png?v=2"  alt="" />
+              <img class="hero-part hero-body"      src="/preview-assets/pm-body.png?v=2"      alt="구급대원" />
+              <div class="hero-sparkle">✨</div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- CARD 1: WALKING ANIMATION -->
       <section class="card">
@@ -1107,6 +1349,47 @@
       function toggleSfx() {
         sfxOn = !sfxOn;
         document.getElementById('btnSfx').textContent = sfxOn ? '🔊 효과음 ON' : '🔇 효과음 OFF';
+      }
+
+      /* ===== HEROES CARD: FIREFIGHTER & PARAMEDIC ===== */
+      function playHeroAction(mode) {
+        const ff = document.getElementById('ffRig');
+        const pm = document.getElementById('pmRig');
+        const ffSp = document.getElementById('ffSpeech');
+        const pmSp = document.getElementById('pmSpeech');
+        const isSlow = ff.classList.contains('slow');
+        const cls = 'hero-rig mode-' + (mode === 'wave' ? 'waving' : mode === 'walk' ? 'walking' : mode === 'cheer' ? 'cheer' : 'idle') + (isSlow ? ' slow' : '');
+        ff.className = cls;
+        pm.className = cls;
+
+        if (mode === 'wave') {
+          ffSp.textContent = 'Hello! 119!';
+          pmSp.textContent = 'Hi! Stay safe!';
+          ffSp.classList.add('show');
+          pmSp.classList.add('show');
+          playSound('chime');
+        } else if (mode === 'walk') {
+          ffSp.textContent = "Let's go!";
+          pmSp.textContent = 'On our way!';
+          ffSp.classList.add('show');
+          pmSp.classList.add('show');
+          playSound('walk');
+        } else if (mode === 'cheer') {
+          ffSp.textContent = 'High five! 🙌';
+          pmSp.textContent = 'Awesome! ✨';
+          ffSp.classList.add('show');
+          pmSp.classList.add('show');
+          playSound('chime');
+        } else {
+          ffSp.classList.remove('show');
+          pmSp.classList.remove('show');
+        }
+      }
+
+      function toggleHeroSlow() {
+        document.getElementById('ffRig').classList.toggle('slow');
+        document.getElementById('pmRig').classList.toggle('slow');
+        document.getElementById('btnHeroSlow').classList.toggle('active');
       }
 
       /* ===== CARD 1: WALKING DEMO ===== */

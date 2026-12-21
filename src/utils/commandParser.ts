@@ -43,8 +43,8 @@ export function parseEnglishCommand(
   if (hasAny(t, ['daegu', 'dalseo', 'taegu', 'day goo'])) {
     return { action: 'switch_daegu', matchedPhrase: 'Go to Daegu Dalseo Fire Station!' };
   }
-  if (hasAny(t, ['incheon', 'gangseo', 'inchon', 'gang so'])) {
-    return { action: 'switch_incheon', matchedPhrase: 'Go to Incheon Gangseo Fire Station!' };
+  if (hasAny(t, ['incheon', 'seobu', 'seo bu', 'inchon', 'west', 'gangseo'])) {
+    return { action: 'switch_incheon', matchedPhrase: 'Go to Incheon Seobu Fire Station!' };
   }
 
   // 2. Exit vehicle OR go outside from fire station interior
@@ -87,6 +87,21 @@ export function parseEnglishCommand(
 
   // 4. Inside Ladder Truck or Hose Fire Truck
   if (ctx.view === 'inside-ladder-truck' || ctx.view === 'inside-hose-truck') {
+    if (
+      hasAny(t, [
+        'announce',
+        'announcement',
+        'speaker',
+        'megaphone',
+        'attention',
+        'clear the road',
+        'make way',
+        'broadcast',
+        'message',
+      ])
+    ) {
+      return { action: 'announce_pa', matchedPhrase: 'Make an announcement!' };
+    }
     if (hasAny(t, ['raise', 'ladder', 'up high', 'lift', 'extend'])) {
       return { action: 'raise_ladder', matchedPhrase: 'Raise the ladder!' };
     }
@@ -99,7 +114,7 @@ export function parseEnglishCommand(
     if (hasAny(t, ['radio', 'talk', 'call', '119', 'microphone'])) {
       return { action: 'use_radio', matchedPhrase: 'Use the radio!' };
     }
-    if (hasAny(t, ['drive', 'steer', 'wheel', 'vroom'])) {
+    if (hasAny(t, ['drive', 'move', 'go', 'start', 'engine', 'steer', 'wheel', 'vroom'])) {
       return { action: 'drive_truck', matchedPhrase: 'Drive the fire truck!' };
     }
     if (hasAny(t, ['water', 'spray', 'hose', 'pump', 'splash'])) {
@@ -109,6 +124,27 @@ export function parseEnglishCommand(
 
   // 5. Inside 119 Ambulance or Hospital Ambulance
   if (ctx.view === 'inside-119-ambulance' || ctx.view === 'inside-hospital-ambulance') {
+    if (
+      hasAny(t, [
+        'announce',
+        'announcement',
+        'speaker',
+        'megaphone',
+        'attention',
+        'clear the road',
+        'make way',
+        'broadcast',
+        'message',
+      ])
+    ) {
+      return { action: 'announce_pa', matchedPhrase: 'Make an announcement!' };
+    }
+    if (hasAny(t, ['drive', 'move', 'go', 'start', 'engine', 'steer', 'wheel', 'vroom'])) {
+      return { action: 'drive_truck', matchedPhrase: 'Drive the ambulance!' };
+    }
+    if (hasAny(t, ['horn', 'honk', 'beep'])) {
+      return { action: 'honk_horn', matchedPhrase: 'Honk the horn!' };
+    }
     if (hasAny(t, ['bed', 'stretcher', 'blanket', 'pillow', 'hospital bed'])) {
       return { action: 'check_hospital_bed', matchedPhrase: 'Check the hospital bed!' };
     }
@@ -118,7 +154,7 @@ export function parseEnglishCommand(
     if (hasAny(t, ['heart', 'listen', 'stethoscope', 'beat', 'doctor', 'check', 'monitor'])) {
       return { action: 'listen_heart', matchedPhrase: 'Listen to my heart!' };
     }
-    if (hasAny(t, ['siren', 'silent', 'light', 'wee woo'])) {
+    if (hasAny(t, ['siren', 'silent', 'light', 'wee woo', 'we woo', 'alarm', 'turn on'])) {
       return { action: 'turn_on_siren', matchedPhrase: 'Turn on the siren!' };
     }
   }

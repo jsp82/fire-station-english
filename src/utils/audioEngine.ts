@@ -13,6 +13,8 @@ export type SfxType =
   | 'pop'
   | 'ladder'
   | 'radio'
+  | 'announce'
+  | 'drive'
   | 'shutter';
 
 let audioCtx: AudioContext | null = null;
@@ -77,30 +79,45 @@ export function playSfx(type: SfxType, enabled = true): void {
     }
 
     case 'siren': {
+      // Authentic Korean 119 emergency siren wail (2.6s)
       const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sawtooth';
+      osc2.type = 'triangle';
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.setValueAtTime(1650, now);
 
-      // Wee-woo-wee-woo!
-      osc.frequency.setValueAtTime(620, now);
-      osc.frequency.linearRampToValueAtTime(980, now + 0.38);
-      osc.frequency.linearRampToValueAtTime(600, now + 0.78);
-      osc.frequency.linearRampToValueAtTime(980, now + 1.18);
-      osc.frequency.linearRampToValueAtTime(600, now + 1.58);
+      const points: [number, number][] = [
+        [0, 610],
+        [0.42, 1020],
+        [0.84, 590],
+        [1.26, 1020],
+        [1.68, 590],
+        [2.1, 1020],
+        [2.52, 600],
+      ];
+      osc.frequency.setValueAtTime(points[0][1], now);
+      osc2.frequency.setValueAtTime(points[0][1] * 0.5, now);
+      for (let i = 1; i < points.length; i++) {
+        osc.frequency.linearRampToValueAtTime(points[i][1], now + points[i][0]);
+        osc2.frequency.linearRampToValueAtTime(points[i][1] * 0.5, now + points[i][0]);
+      }
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.11, now + 0.08);
-      gain.gain.setValueAtTime(0.11, now + 1.45);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+      gain.gain.linearRampToValueAtTime(0.12, now + 0.08);
+      gain.gain.setValueAtTime(0.11, now + 2.35);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 2.6);
 
       osc.connect(filter);
+      osc2.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 1.7);
+      osc2.start(now);
+      osc.stop(now + 2.65);
+      osc2.stop(now + 2.65);
       break;
     }
 
@@ -235,6 +252,71 @@ export function playSfx(type: SfxType, enabled = true): void {
         osc.start(now + offset);
         osc.stop(now + offset + 0.15);
       });
+      break;
+    }
+
+    case 'announce': {
+      // Crisp 119 PA megaphone chime ("Ding-Dong-Daeng!" + speaker mic click)
+      const chimeNotes = [659.25, 523.25, 783.99];
+      chimeNotes.forEach((freq, i) => {
+        const t = now + i * 0.13;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.16, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.35);
+      });
+      break;
+    }
+
+    case 'drive': {
+      // Realistic friendly fire truck / ambulance engine rev-up + smooth moving rumble (2.4s)
+      const dur = 2.4;
+      const eng = ctx.createOscillator();
+      const sub = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      eng.type = 'sawtooth';
+      sub.type = 'triangle';
+      filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(220, now);
+      filt.frequency.linearRampToValueAtTime(520, now + 0.75);
+      filt.frequency.linearRampToValueAtTime(340, now + 1.5);
+      filt.frequency.linearRampToValueAtTime(480, now + 2.0);
+      filt.frequency.linearRampToValueAtTime(200, now + dur);
+
+      eng.frequency.setValueAtTime(62, now);
+      eng.frequency.exponentialRampToValueAtTime(145, now + 0.7);
+      eng.frequency.exponentialRampToValueAtTime(102, now + 1.15);
+      eng.frequency.exponentialRampToValueAtTime(158, now + 1.85);
+      eng.frequency.exponentialRampToValueAtTime(74, now + dur);
+
+      sub.frequency.setValueAtTime(31, now);
+      sub.frequency.exponentialRampToValueAtTime(72, now + 0.7);
+      sub.frequency.exponentialRampToValueAtTime(52, now + 1.15);
+      sub.frequency.exponentialRampToValueAtTime(78, now + 1.85);
+      sub.frequency.exponentialRampToValueAtTime(38, now + dur);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.14);
+      gain.gain.setValueAtTime(0.13, now + dur - 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      eng.connect(filt);
+      sub.connect(filt);
+      filt.connect(gain);
+      gain.connect(ctx.destination);
+      eng.start(now);
+      sub.start(now);
+      eng.stop(now + dur + 0.05);
+      sub.stop(now + dur + 0.05);
       break;
     }
 

@@ -1,0 +1,1806 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>🦴 다관절 동화 캐릭터 애니메이션 미리보기 (방법 3)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&family=Nunito:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family: 'Nunito', 'Jua', sans-serif;
+        background: linear-gradient(180deg, #fff9ee 0%, #f5ebd8 100%);
+        color: #3d2817;
+        min-height: 100vh;
+        padding: 16px 14px 48px;
+      }
+
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      /* Header */
+      .header {
+        background: rgba(255, 253, 247, 0.96);
+        border: 3px solid #e6d1b1;
+        border-radius: 24px;
+        padding: 16px 20px;
+        box-shadow: 0 10px 26px rgba(92, 60, 26, 0.1);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .header h1 {
+        font-family: 'Jua', sans-serif;
+        font-size: 1.48rem;
+        color: #b91c1c;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .header p {
+        font-size: 0.92rem;
+        color: #7c5c40;
+        margin-top: 3px;
+      }
+
+      .top-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .toggle-chip {
+        border: 2px solid #d6bea0;
+        background: #fff;
+        color: #5c3d22;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+
+      .toggle-chip:hover {
+        transform: translateY(-1px);
+      }
+
+      .toggle-chip.active {
+        background: #2563eb;
+        border-color: #1d4ed8;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      }
+
+      .toggle-chip.amber.active {
+        background: #d97706;
+        border-color: #b45309;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+      }
+
+      .back-link {
+        text-decoration: none;
+        background: #fef3c7;
+        border: 2px solid #f59e0b;
+        color: #92400e;
+        border-radius: 999px;
+        padding: 7px 13px;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.88rem;
+      }
+
+      /* Main Card */
+      .panel {
+        background: rgba(255, 253, 248, 0.98);
+        border: 3px solid #e6d1b1;
+        border-radius: 26px;
+        padding: 16px 18px 20px;
+        box-shadow: 0 12px 30px rgba(92, 60, 26, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .control-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+      }
+
+      .group-label {
+        font-family: 'Jua', sans-serif;
+        font-size: 0.88rem;
+        color: #8b6a4b;
+        margin-right: 4px;
+      }
+
+      .char-btn {
+        border: 2px solid #e2cdb0;
+        background: #fffaf0;
+        color: #4f351e;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.94rem;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .char-btn:hover {
+        transform: translateY(-1px);
+        background: #fff3da;
+      }
+
+      .char-btn.active {
+        background: #0f766e;
+        border-color: #0d5e58;
+        color: #fff;
+        box-shadow: 0 5px 14px rgba(15, 118, 110, 0.28);
+      }
+
+      .action-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+        background: #fbf4e6;
+        border: 2px solid #ead8bd;
+        border-radius: 18px;
+      }
+
+      .act-btn {
+        border: 2px solid #dcc4a3;
+        background: #fff;
+        color: #4a311c;
+        border-radius: 14px;
+        padding: 9px 15px;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.96rem;
+        cursor: pointer;
+        transition: all 0.16s ease;
+      }
+
+      .act-btn:hover {
+        transform: translateY(-1px);
+        border-color: #f59e0b;
+      }
+
+      .act-btn.active {
+        background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+        border-color: #b91c1c;
+        color: #fff;
+        box-shadow: 0 5px 14px rgba(220, 38, 38, 0.3);
+      }
+
+      /* Interactive Stage */
+      .stage-shell {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        min-height: 340px;
+        max-height: 540px;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 3px solid #d9bfa0;
+        background: linear-gradient(180deg, #bfe3ff 0%, #e5f5ff 58%, #ead4b3 58%, #d6b68c 100%);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      }
+
+      .stage-bg-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center bottom;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+      }
+
+      .stage-bg-img.visible {
+        opacity: 1;
+      }
+
+      /* Clean studio backdrop gradient overlay */
+      .studio-floor {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+
+      .studio-floor .wall {
+        position: absolute;
+        inset: 0 0 32% 0;
+        background: radial-gradient(circle at 50% 30%, #fffdf8 0%, #f7ebd6 75%, #eedab9 100%);
+      }
+
+      .studio-floor .window {
+        position: absolute;
+        top: 10%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 48%;
+        height: 34%;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #9dd7fb 0%, #def5ff 100%);
+        border: 7px solid #966c49;
+        box-shadow: inset 0 4px 12px rgba(255, 255, 255, 0.65);
+        opacity: 0.72;
+      }
+
+      .studio-floor .ground {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 32%;
+        background: linear-gradient(180deg, #dfbe93 0%, #cfa877 100%);
+        border-top: 4px solid #c09866;
+      }
+
+      .stage-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* Floating speech bubbles overlay */
+      .speech-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .speech-bubble {
+        position: absolute;
+        transform: translate(-50%, -100%);
+        background: rgba(255, 255, 255, 0.96);
+        border: 3px solid #f59e0b;
+        border-radius: 18px;
+        padding: 7px 14px;
+        font-family: 'Fredoka', 'Jua', sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #92400e;
+        white-space: nowrap;
+        box-shadow: 0 8px 20px rgba(74, 48, 22, 0.16);
+        opacity: 0;
+        transition: opacity 0.22s ease, transform 0.22s ease;
+      }
+
+      .speech-bubble.show {
+        opacity: 1;
+      }
+
+      .speech-bubble::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -9px;
+        transform: translateX(-50%);
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 9px solid #f59e0b;
+      }
+
+      /* Info footer inside card */
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+      }
+
+      .feature-item {
+        background: #fffaf0;
+        border: 2px solid #ead8bd;
+        border-radius: 16px;
+        padding: 11px 14px;
+      }
+
+      .feature-item strong {
+        display: block;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.98rem;
+        color: #9a3412;
+        margin-bottom: 3px;
+      }
+
+      .feature-item span {
+        font-size: 0.85rem;
+        color: #6b4e34;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 680px) {
+        .header h1 {
+          font-size: 1.24rem;
+        }
+        .act-btn,
+        .char-btn {
+          padding: 7px 11px;
+          font-size: 0.86rem;
+        }
+        .speech-bubble {
+          font-size: 0.82rem;
+          padding: 5px 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="header">
+        <div>
+          <h1>🦴 다관절 동화 캐릭터 애니메이션 (방법 3 미리보기)</h1>
+          <p>
+            어깨·팔꿈치·손목·골반·무릎·발목이 실제로 구부러지고 눈 깜빡임·입 모양까지 살아 움직입니다!
+          </p>
+        </div>
+        <div class="top-badges">
+          <button type="button" class="toggle-chip" id="btnJoints" onclick="toggleJoints()">
+            🦴 관절 보기 OFF
+          </button>
+          <button type="button" class="toggle-chip amber" id="btnSlow" onclick="toggleSlow()">
+            🐢 천천히 (0.4x)
+          </button>
+          <a class="back-link" href="/animation-preview.html">← 기존 수채화 미리보기</a>
+        </div>
+      </header>
+
+      <section class="panel">
+        <!-- Character & Background Selector -->
+        <div class="control-strip">
+          <div class="btn-group">
+            <span class="group-label">캐릭터:</span>
+            <button type="button" class="char-btn active" data-char="all" onclick="selectChar('all')">
+              🌟 4명 모두 함께
+            </button>
+            <button type="button" class="char-btn" data-char="hyunbin" onclick="selectChar('hyunbin')">
+              👦 장현빈
+            </button>
+            <button type="button" class="char-btn" data-char="taebin" onclick="selectChar('taebin')">
+              👦 장태빈
+            </button>
+            <button type="button" class="char-btn" data-char="firefighter" onclick="selectChar('firefighter')">
+              🧑‍🚒 소방대원
+            </button>
+            <button type="button" class="char-btn" data-char="paramedic" onclick="selectChar('paramedic')">
+              🩺 119 구급대원
+            </button>
+          </div>
+
+          <div class="btn-group">
+            <span class="group-label">배경:</span>
+            <button type="button" class="toggle-chip active" data-bg="station" onclick="selectBg('station')">
+              🚒 소방서 앞
+            </button>
+            <button type="button" class="toggle-chip" data-bg="inside" onclick="selectBg('inside')">
+              🏠 소방서 실내
+            </button>
+            <button type="button" class="toggle-chip" data-bg="studio" onclick="selectBg('studio')">
+              ☀️ 깔끔한 스튜디오
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-bar">
+          <button type="button" class="act-btn active" data-act="walk" onclick="selectAction('walk')">
+            🚶 자연스럽게 걷기
+          </button>
+          <button type="button" class="act-btn" data-act="run" onclick="selectAction('run')">
+            🏃 신나게 뛰기
+          </button>
+          <button type="button" class="act-btn" data-act="wave" onclick="selectAction('wave')">
+            👋 활짝 손 흔들기
+          </button>
+          <button type="button" class="act-btn" data-act="talk" onclick="selectAction('talk')">
+            🗣️ 영어 말하기 (입 모양+음성)
+          </button>
+          <button type="button" class="act-btn" data-act="cheer" onclick="selectAction('cheer')">
+            🙌 만세 점프!
+          </button>
+          <button type="button" class="act-btn" data-act="idle" onclick="selectAction('idle')">
+            🧍 숨쉬기 (대기)
+          </button>
+        </div>
+
+        <!-- 60fps Multi-Joint Interactive Stage -->
+        <div class="stage-shell" id="stageShell">
+          <div class="studio-floor" id="studioBackdrop">
+            <div class="wall"></div>
+            <div class="window"></div>
+            <div class="ground"></div>
+          </div>
+          <img
+            class="stage-bg-img visible"
+            id="bgStation"
+            src="/assets/station-siheung.jpg"
+            alt="소방서 앞 배경"
+          />
+          <img
+            class="stage-bg-img"
+            id="bgInside"
+            src="/assets/inside-station.jpg"
+            alt="소방서 실내 배경"
+          />
+
+          <svg
+            class="stage-svg"
+            id="stageSvg"
+            viewBox="0 0 960 540"
+            preserveAspectRatio="xMidYMax meet"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <!-- Soft warm storybook skin & shading gradients -->
+              <radialGradient id="skinGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffe5cd" />
+                <stop offset="72%" stop-color="#f7c89e" />
+                <stop offset="100%" stop-color="#e5ad7e" />
+              </radialGradient>
+              <linearGradient id="skinLimb" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f9cea6" />
+                <stop offset="100%" stop-color="#e7b082" />
+              </linearGradient>
+              <linearGradient id="hairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#5d3f2c" />
+                <stop offset="100%" stop-color="#362216" />
+              </linearGradient>
+
+              <!-- Hyunbin Sky Blue Sweater -->
+              <linearGradient id="hyunbinTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#89c4eb" />
+                <stop offset="100%" stop-color="#5495c4" />
+              </linearGradient>
+              <!-- Taebin Mint Green Sweater -->
+              <linearGradient id="taebinTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8cd99e" />
+                <stop offset="100%" stop-color="#4ea868" />
+              </linearGradient>
+              <linearGradient id="kidShorts" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#d6b488" />
+                <stop offset="100%" stop-color="#b28c5c" />
+              </linearGradient>
+
+              <!-- Firefighter Orange Suit -->
+              <linearGradient id="ffOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff9933" />
+                <stop offset="100%" stop-color="#dc6414" />
+              </linearGradient>
+              <linearGradient id="ffNavy" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#3a4f6d" />
+                <stop offset="100%" stop-color="#22324a" />
+              </linearGradient>
+              <linearGradient id="ffHelmet" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f44336" />
+                <stop offset="100%" stop-color="#b71c1c" />
+              </linearGradient>
+
+              <!-- 119 Paramedic Photo-Accurate Uniform -->
+              <linearGradient id="pmOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffa326" />
+                <stop offset="100%" stop-color="#e36d0e" />
+              </linearGradient>
+              <linearGradient id="pmVest" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3a404c" />
+                <stop offset="100%" stop-color="#1b1f27" />
+              </linearGradient>
+              <linearGradient id="pmRedPouch" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ef2b30" />
+                <stop offset="100%" stop-color="#b31218" />
+              </linearGradient>
+              <linearGradient id="pmPants" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#343944" />
+                <stop offset="100%" stop-color="#1c2028" />
+              </linearGradient>
+
+              <!-- Soft Drop Shadow Filter -->
+              <filter id="softOutlineShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#3c2614" flood-opacity="0.18" />
+              </filter>
+            </defs>
+
+            <!-- Dust particles layer -->
+            <g id="dustLayer"></g>
+            <!-- Characters layer -->
+            <g id="charsLayer" filter="url(#softOutlineShadow)"></g>
+            <!-- Nameplate layer -->
+            <g id="labelsLayer"></g>
+          </svg>
+
+          <div class="speech-layer" id="speechLayer"></div>
+        </div>
+
+        <!-- Feature Highlights -->
+        <div class="feature-grid">
+          <div class="feature-item">
+            <strong>✅ 관절 깨짐·틈새 0%</strong>
+            <span>모든 어깨·팔꿈치·골반·무릎이 둥근 관절로 연결되어 크게 움직여도 갈라지지 않습니다.</span>
+          </div>
+          <div class="feature-item">
+            <strong>🦵 진짜 무릎·팔꿈치 구부림</strong>
+            <span>걸을 때 뒷발이 접히고 무릎이 자연스럽게 굽어지며, 손 흔들 때는 팔꿈치와 손목이 부드럽게 따라 움직입니다.</span>
+          </div>
+          <div class="feature-item">
+            <strong>😊 살아있는 눈 깜빡임 &amp; 입 모양</strong>
+            <span>주기적으로 눈을 깜빡이고, 영어를 말할 때 입 모양이 뻐끔거리며 반짝이는 표정을 짓습니다.</span>
+          </div>
+          <div class="feature-item">
+            <strong>🩺 사진 그대로 119 구급대원</strong>
+            <span>검정 119 모자·로우 번·태극기 패치·검정 전술조끼·빨간 응급 파우치 2개를 다관절 동화풍으로 구현했습니다.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const INK = '#432c1e';
+
+      function el(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      // Character configurations (proportions + colors + English lines)
+      const CHAR_DEFS = {
+        hyunbin: {
+          id: 'hyunbin',
+          name: '장현빈',
+          badgeColor: '#2563eb',
+          isKid: true,
+          scale: 0.94,
+          hipY: 84,
+          thighLen: 36,
+          shinLen: 36,
+          torsoH: 52,
+          upperArmLen: 24,
+          forearmLen: 22,
+          topFill: 'url(#hyunbinTop)',
+          topDark: '#3f7aa8',
+          shortsFill: 'url(#kidShorts)',
+          shoeFill: '#3b82f6',
+          shoeTrim: '#ffffff',
+          lineWave: "Hi! I'm Hyunbin!",
+          lineTalk: 'Look at the red fire truck!',
+          lineWalk: "Let's go!",
+          lineRun: 'Run! So fun!',
+          lineCheer: 'Yay! High five!',
+        },
+        taebin: {
+          id: 'taebin',
+          name: '장태빈',
+          badgeColor: '#15803d',
+          isKid: true,
+          scale: 0.94,
+          hipY: 84,
+          thighLen: 36,
+          shinLen: 36,
+          torsoH: 52,
+          upperArmLen: 24,
+          forearmLen: 22,
+          topFill: 'url(#taebinTop)',
+          topDark: '#388551',
+          shortsFill: 'url(#kidShorts)',
+          shoeFill: '#16a34a',
+          shoeTrim: '#ffffff',
+          lineWave: "Hi! I'm Taebin!",
+          lineTalk: 'Can I ride the 119 ambulance?',
+          lineWalk: 'Walk! Look here!',
+          lineRun: 'Wait for me!',
+          lineCheer: 'Awesome! Go 119!',
+        },
+        firefighter: {
+          id: 'firefighter',
+          name: '소방대원',
+          badgeColor: '#ea580c',
+          isKid: false,
+          scale: 1.0,
+          hipY: 102,
+          thighLen: 46,
+          shinLen: 44,
+          torsoH: 64,
+          upperArmLen: 30,
+          forearmLen: 28,
+          topFill: 'url(#ffOrange)',
+          topDark: '#b84b0a',
+          pantsFill: 'url(#ffNavy)',
+          shoeFill: '#3b2e26',
+          lineWave: 'Welcome to 119!',
+          lineTalk: 'This ladder truck goes up high!',
+          lineWalk: 'Ready for rescue!',
+          lineRun: 'Emergency! Go!',
+          lineCheer: 'Great job, kids!',
+        },
+        paramedic: {
+          id: 'paramedic',
+          name: '119 구급대원',
+          badgeColor: '#dc2626',
+          isKid: false,
+          scale: 0.98,
+          hipY: 100,
+          thighLen: 45,
+          shinLen: 43,
+          torsoH: 62,
+          upperArmLen: 29,
+          forearmLen: 27,
+          topFill: 'url(#pmOrange)',
+          topDark: '#bd5708',
+          pantsFill: 'url(#pmPants)',
+          shoeFill: '#242730',
+          lineWave: 'Hi! Stay safe!',
+          lineTalk: 'We help everyone in 119!',
+          lineWalk: '119 on the way!',
+          lineRun: 'Hurry! 119 help!',
+          lineCheer: 'High five! 119!',
+        },
+      };
+
+      // Build a full multi-joint articulated SVG character rig!
+      function createCharacterRig(def, parentLayer) {
+        const root = el('g', { class: `rig-root rig-${def.id}` }, parentLayer);
+
+        // Ground shadow (scales dynamically with jump/walk!)
+        const shadow = el(
+          'ellipse',
+          { cx: 0, cy: 2, rx: def.isKid ? 30 : 36, ry: 8.5, fill: 'rgba(56, 36, 18, 0.28)' },
+          root
+        );
+
+        // Flip container (facing right = +1, facing left = -1)
+        const flipG = el('g', {}, root);
+
+        // Pelvis / Hip master node (located at y = -hipY)
+        const hipG = el('g', { transform: `translate(0, ${-def.hipY})` }, flipG);
+
+        // Helper: draw 2-segment Leg (Thigh -> Knee -> Shin -> Ankle -> Foot)
+        function buildLeg(isFront) {
+          const hipOffsetX = isFront ? -7 : 8;
+          const legShade = isFront ? 1 : 0.86;
+          const thighG = el('g', { transform: `translate(${hipOffsetX}, 0)` }, hipG);
+          const thighW = def.isKid ? 15 : 18;
+          const shinW = def.isKid ? 13 : 16;
+
+          if (def.isKid) {
+            // Kid warm skin lower thigh (rounded pill rect!) + shorts cuff on top
+            el(
+              'rect',
+              {
+                x: -shinW / 2,
+                y: def.thighLen * 0.42,
+                width: shinW,
+                height: def.thighLen * 0.58 + shinW / 2,
+                rx: shinW / 2,
+                fill: isFront ? '#f6c59a' : '#e4af82',
+                stroke: INK,
+                'stroke-width': 2.4,
+              },
+              thighG
+            );
+            el(
+              'rect',
+              {
+                x: -thighW / 2 - 1.5,
+                y: -7,
+                width: thighW + 3,
+                height: def.thighLen * 0.72,
+                rx: 7,
+                fill: def.shortsFill,
+                stroke: INK,
+                'stroke-width': 2.5,
+              },
+              thighG
+            );
+          } else {
+            // Adult full tactical/fire pants thigh (rounded pill <rect> so SVG gradient renders vibrantly!)
+            el(
+              'rect',
+              {
+                x: -thighW / 2,
+                y: -thighW / 2,
+                width: thighW,
+                height: def.thighLen + thighW,
+                rx: thighW / 2,
+                fill: def.pantsFill,
+                stroke: INK,
+                'stroke-width': 2.5,
+                opacity: legShade,
+              },
+              thighG
+            );
+            // Cargo pocket on front thigh!
+            if (isFront) {
+              el(
+                'rect',
+                {
+                  x: -thighW / 2 - 2,
+                  y: 12,
+                  width: 9,
+                  height: 15,
+                  rx: 3,
+                  fill: def.id === 'paramedic' ? '#252933' : '#2a3d58',
+                  stroke: INK,
+                  'stroke-width': 1.8,
+                },
+                thighG
+              );
+            }
+          }
+
+          // KNEE JOINT
+          const kneeG = el('g', { transform: `translate(0, ${def.thighLen})` }, thighG);
+          if (def.isKid) {
+            // Warm skin shin pill + white sock at bottom
+            el(
+              'rect',
+              {
+                x: -shinW / 2,
+                y: -shinW / 2,
+                width: shinW,
+                height: def.shinLen + shinW,
+                rx: shinW / 2,
+                fill: isFront ? '#f6c59a' : '#e4af82',
+                stroke: INK,
+                'stroke-width': 2.4,
+              },
+              kneeG
+            );
+            // Cute white sock cuff
+            el(
+              'rect',
+              {
+                x: -shinW / 2 - 0.5,
+                y: def.shinLen - 12,
+                width: shinW + 1,
+                height: 12,
+                rx: 3,
+                fill: '#fffdf9',
+                stroke: INK,
+                'stroke-width': 2.1,
+              },
+              kneeG
+            );
+          } else {
+            el(
+              'rect',
+              {
+                x: -shinW / 2,
+                y: -shinW / 2,
+                width: shinW,
+                height: def.shinLen + shinW,
+                rx: shinW / 2,
+                fill: def.pantsFill,
+                stroke: INK,
+                'stroke-width': 2.5,
+                opacity: legShade,
+              },
+              kneeG
+            );
+          }
+
+          // ANKLE & SHOE/BOOT
+          const ankleG = el('g', { transform: `translate(0, ${def.shinLen})` }, kneeG);
+          if (def.isKid) {
+            // Kid sneaker facing right (+x)
+            el(
+              'path',
+              {
+                d: 'M -8 -2 Q -9 10 -4 11 L 16 11 Q 22 11 21 5 Q 19 -1 9 -2 Z',
+                fill: def.shoeFill,
+                stroke: INK,
+                'stroke-width': 2.5,
+                'stroke-linejoin': 'round',
+              },
+              ankleG
+            );
+            el(
+              'path',
+              {
+                d: 'M -7 8 L 20 8',
+                stroke: '#fff',
+                'stroke-width': 3.2,
+                'stroke-linecap': 'round',
+              },
+              ankleG
+            );
+            el(
+              'path',
+              {
+                d: 'M -8 11 L 20 11',
+                stroke: INK,
+                'stroke-width': 2.3,
+                'stroke-linecap': 'round',
+              },
+              ankleG
+            );
+          } else {
+            // Adult rescue/paramedic boot
+            el(
+              'path',
+              {
+                d: 'M -9 -3 L -9 9 Q -9 12 -4 12 L 19 12 Q 24 12 23 6 Q 21 0 10 -3 Z',
+                fill: def.shoeFill,
+                stroke: INK,
+                'stroke-width': 2.6,
+                'stroke-linejoin': 'round',
+              },
+              ankleG
+            );
+            el(
+              'line',
+              {
+                x1: -8,
+                y1: 9.5,
+                x2: 22,
+                y2: 9.5,
+                stroke: '#16161b',
+                'stroke-width': 2.8,
+                'stroke-linecap': 'round',
+              },
+              ankleG
+            );
+          }
+
+          // Debug joint markers
+          const jHip = el('circle', { class: 'joint-dot', cx: 0, cy: 0, r: 4.5, fill: '#facc15', stroke: '#713f12', 'stroke-width': 1.5, opacity: 0 }, thighG);
+          const jKnee = el('circle', { class: 'joint-dot', cx: 0, cy: 0, r: 4.5, fill: '#38bdf8', stroke: '#0c4a6e', 'stroke-width': 1.5, opacity: 0 }, kneeG);
+          const jAnkle = el('circle', { class: 'joint-dot', cx: 0, cy: 0, r: 3.8, fill: '#4ade80', stroke: '#14532d', 'stroke-width': 1.5, opacity: 0 }, ankleG);
+
+          return { thighG, kneeG, ankleG, joints: [jHip, jKnee, jAnkle] };
+        }
+
+        // Helper: draw 2-segment Arm (UpperArm -> Elbow -> Forearm -> Wrist -> Hand)
+        function buildArm(isFront, parentTorso) {
+          const shX = isFront ? -18 : 17;
+          const shY = -(def.torsoH - 9);
+          const upperG = el('g', { transform: `translate(${shX}, ${shY})` }, parentTorso);
+          const armW = def.isKid ? 12.5 : 14.5;
+          const foreW = def.isKid ? 11 : 13;
+
+          // Upper arm sleeve (rounded pill <rect> so SVG gradient renders vibrantly!)
+          el(
+            'rect',
+            {
+              x: -armW / 2,
+              y: -armW / 2,
+              width: armW,
+              height: def.upperArmLen + armW,
+              rx: armW / 2,
+              fill: def.topFill,
+              stroke: INK,
+              'stroke-width': 2.4,
+            },
+            upperG
+          );
+
+          // Firefighter yellow-silver reflective sleeve stripe
+          if (def.id === 'firefighter') {
+            el('rect', { x: -armW / 2 - 0.5, y: def.upperArmLen * 0.44, width: armW + 1, height: 6.5, fill: '#fde047', stroke: INK, 'stroke-width': 1.2 }, upperG);
+            el('rect', { x: -armW / 2 - 0.5, y: def.upperArmLen * 0.53, width: armW + 1, height: 2.6, fill: '#e2e8f0' }, upperG);
+          }
+
+          // Korean 119 Paramedic sleeve patches (Taegeukgi on front/right arm, 119 shield on back/left arm!)
+          if (def.id === 'paramedic') {
+            if (isFront) {
+              // Korean Flag (태극기) patch!
+              el('rect', { x: -6.5, y: 7, width: 11, height: 11, rx: 1.5, fill: '#faf8f2', stroke: INK, 'stroke-width': 1.2 }, upperG);
+              el('rect', { x: -6, y: 15, width: 10, height: 2.5, fill: '#1d4ed8' }, upperG);
+              el('path', { d: 'M -3.5 11.5 A 2.5 2.5 0 0 1 1.5 11.5 Z', fill: '#dc2626' }, upperG);
+              el('path', { d: 'M -3.5 11.5 A 2.5 2.5 0 0 0 1.5 11.5 Z', fill: '#1d4ed8' }, upperG);
+            } else {
+              // 119 Rescue shield patch
+              el('ellipse', { cx: 1, cy: 12, rx: 4.8, ry: 5.8, fill: '#1e3a5f', stroke: INK, 'stroke-width': 1.2 }, upperG);
+              el('circle', { cx: 1, cy: 12, r: 2.4, fill: '#facc15' }, upperG);
+            }
+          }
+
+          // ELBOW JOINT (rounded pill <rect> forearm!)
+          const elbowG = el('g', { transform: `translate(0, ${def.upperArmLen})` }, upperG);
+          el(
+            'rect',
+            {
+              x: -foreW / 2,
+              y: -foreW / 2,
+              width: foreW,
+              height: def.forearmLen + foreW,
+              rx: foreW / 2,
+              fill: def.topFill,
+              stroke: INK,
+              'stroke-width': 2.4,
+            },
+            elbowG
+          );
+
+          if (def.id === 'firefighter') {
+            el('rect', { x: -foreW / 2 - 0.5, y: def.forearmLen * 0.5, width: foreW + 1, height: 6, fill: '#fde047', stroke: INK, 'stroke-width': 1.1 }, elbowG);
+            el('rect', { x: -foreW / 2 - 0.5, y: def.forearmLen * 0.6, width: foreW + 1, height: 2.4, fill: '#e2e8f0' }, elbowG);
+          }
+
+          if (def.id === 'paramedic') {
+            // Black sleeve cuff trim
+            el('rect', { x: -foreW / 2 - 0.5, y: def.forearmLen - 4, width: foreW + 1, height: 5, rx: 2, fill: '#222630', stroke: INK, 'stroke-width': 1.2 }, elbowG);
+          }
+
+          // WRIST & HAND (expressive open palm when waving, soft rounded hand when walking!)
+          const handG = el('g', { transform: `translate(0, ${def.forearmLen + 2})` }, elbowG);
+          const handFill = def.id === 'paramedic' && isFront ? '#282c36' : 'url(#skinGrad)';
+
+          // Relaxed hand (default)
+          const relaxedHand = el('g', {}, handG);
+          el('ellipse', { cx: 0, cy: 5, rx: def.isKid ? 6.2 : 7, ry: def.isKid ? 7 : 8, fill: handFill, stroke: INK, 'stroke-width': 2.2 }, relaxedHand);
+          el('circle', { cx: 5.2, cy: 3.5, r: 2.7, fill: handFill, stroke: INK, 'stroke-width': 1.8 }, relaxedHand);
+
+          // Open waving palm (shown smoothly during wave/cheer!)
+          const openHand = el('g', { opacity: 0 }, handG);
+          el(
+            'path',
+            {
+              d: 'M -6 2 Q -7 10 0 11 Q 8 11 8 3 L 10 -2 Q 11 -5 8 -5 Q 6 -5 5 0 L 5 -7 Q 5 -10 2.5 -10 Q 0.5 -10 0.5 -3 L 0 -9 Q 0 -12 -2.5 -12 Q -4.5 -12 -4.5 -3 L -5.5 -7 Q -6.5 -9.5 -8.5 -8.5 Q -10 -7.5 -6 2 Z',
+              fill: 'url(#skinGrad)',
+              stroke: INK,
+              'stroke-width': 2.1,
+              'stroke-linejoin': 'round',
+              transform: 'rotate(180) translate(0, -6)',
+            },
+            openHand
+          );
+
+          const jSh = el('circle', { class: 'joint-dot', cx: 0, cy: 0, r: 4.5, fill: '#facc15', stroke: '#713f12', 'stroke-width': 1.5, opacity: 0 }, upperG);
+          const jEl = el('circle', { class: 'joint-dot', cx: 0, cy: 0, r: 4.2, fill: '#f472b6', stroke: '#831843', 'stroke-width': 1.5, opacity: 0 }, elbowG);
+          const jWr = el('circle', { class: 'joint-dot', cx: 0, cy: 0, r: 3.5, fill: '#4ade80', stroke: '#14532d', 'stroke-width': 1.5, opacity: 0 }, handG);
+
+          return { upperG, elbowG, handG, relaxedHand, openHand, joints: [jSh, jEl, jWr] };
+        }
+
+        // Layer order (back to front for true 3D depth):
+        // 1) Back leg
+        const backLeg = buildLeg(false);
+
+        // 2) Torso master group (sits on hip)
+        const torsoG = el('g', { transform: 'translate(0, 0)' }, hipG);
+
+        // 3) Back arm (behind torso — raises cleanly to wave!)
+        const backArm = buildArm(false, torsoG);
+
+        // 4) Front leg (in front of back leg, slightly tucked under torso hem)
+        const frontLeg = buildLeg(true);
+        // Ensure torso draws OVER both leg hips cleanly (re-append torsoG after frontLeg!)
+        hipG.appendChild(torsoG);
+
+        // --- TORSO CLOTHING ---
+        const tw = def.isKid ? 38 : 46;
+        const th = def.torsoH;
+        const torsoBodyG = el('g', {}, torsoG);
+
+        if (def.isKid) {
+          // Cozy storybook sweater + white collar + hem ribbing
+          el(
+            'path',
+            {
+              d: `M ${-tw / 2 + 2} ${-th} Q 0 ${-th - 5} ${tw / 2 - 2} ${-th} L ${tw / 2 + 2} -4 Q 0 3 ${-tw / 2 - 2} -4 Z`,
+              fill: def.topFill,
+              stroke: INK,
+              'stroke-width': 2.6,
+              'stroke-linejoin': 'round',
+            },
+            torsoBodyG
+          );
+          // Sweater collar rib & little star/pocket detail
+          el('path', { d: `M -9 ${-th - 1} Q 0 ${-th + 9} 9 ${-th - 1}`, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.1 }, torsoBodyG);
+          el('path', { d: `M ${-tw / 2} -9 Q 0 -4 ${tw / 2} -9`, fill: 'none', stroke: def.topDark, 'stroke-width': 2.2, opacity: 0.7 }, torsoBodyG);
+          // Cute tiny fire-truck emblem on sweater chest
+          el('circle', { cx: 8, cy: -th * 0.56, r: 5.5, fill: 'rgba(255,255,255,0.45)', stroke: def.topDark, 'stroke-width': 1.4 }, torsoBodyG);
+          el('circle', { cx: 8, cy: -th * 0.56, r: 2.4, fill: '#ef4444' }, torsoBodyG);
+        } else if (def.id === 'firefighter') {
+          // Firefighter orange rescue jacket with reflective bands & collar
+          el(
+            'path',
+            {
+              d: `M ${-tw / 2 + 2} ${-th} Q 0 ${-th - 6} ${tw / 2 - 2} ${-th} L ${tw / 2 + 3} 4 Q 0 10 ${-tw / 2 - 3} 4 Z`,
+              fill: def.topFill,
+              stroke: INK,
+              'stroke-width': 2.7,
+              'stroke-linejoin': 'round',
+            },
+            torsoBodyG
+          );
+          // Dark navy shoulder pads
+          el('path', { d: `M ${-tw / 2 + 1} ${-th + 1} L -9 ${-th - 2} L -10 ${-th + 6} L ${-tw / 2} ${-th + 9} Z`, fill: '#2c3a4f', stroke: INK, 'stroke-width': 1.6 }, torsoBodyG);
+          el('path', { d: `M ${tw / 2 - 1} ${-th + 1} L 9 ${-th - 2} L 10 ${-th + 6} L ${tw / 2} ${-th + 9} Z`, fill: '#2c3a4f', stroke: INK, 'stroke-width': 1.6 }, torsoBodyG);
+          // Stand-up collar
+          el('path', { d: `M -11 ${-th - 5} L -9 ${-th + 5} L 0 ${-th + 9} L 9 ${-th + 5} L 11 ${-th - 5} Z`, fill: '#f97316', stroke: INK, 'stroke-width': 2.2 }, torsoBodyG);
+          // Reflective yellow + silver chest & hem stripes
+          el('rect', { x: -tw / 2, y: -33, width: tw, height: 8.5, fill: '#fde047', stroke: INK, 'stroke-width': 1.5 }, torsoBodyG);
+          el('rect', { x: -tw / 2, y: -30.5, width: tw, height: 3.5, fill: '#e2e8f0' }, torsoBodyG);
+          el('rect', { x: -tw / 2 - 1, y: -7, width: tw + 2, height: 8.5, fill: '#fde047', stroke: INK, 'stroke-width': 1.5 }, torsoBodyG);
+          el('rect', { x: -tw / 2 - 1, y: -4.5, width: tw + 2, height: 3.5, fill: '#e2e8f0' }, torsoBodyG);
+          // Center zipper flap + name badge
+          el('rect', { x: -3.5, y: -th + 7, width: 7, height: th + 1, fill: '#ea6c15', stroke: INK, 'stroke-width': 1.6 }, torsoBodyG);
+          el('rect', { x: -16, y: -46, width: 11, height: 4.5, rx: 1, fill: '#334155', stroke: INK, 'stroke-width': 1.2 }, torsoBodyG);
+        } else if (def.id === 'paramedic') {
+          // PHOTO-ACCURATE KOREAN 119 PARAMEDIC TORSO!
+          // 1) Vivid Orange inner collar & V-neck shirt
+          el(
+            'path',
+            {
+              d: `M ${-tw / 2 + 2} ${-th} Q 0 ${-th - 6} ${tw / 2 - 2} ${-th} L ${tw / 2 + 2} 2 Q 0 7 ${-tw / 2 - 2} 2 Z`,
+              fill: def.topFill,
+              stroke: INK,
+              'stroke-width': 2.6,
+            },
+            torsoBodyG
+          );
+          // Orange stand-up zip collar
+          el('path', { d: `M -10 ${-th - 6} L -9 ${-th + 4} L 0 ${-th + 8} L 9 ${-th + 4} L 10 ${-th - 6} Z`, fill: '#ff9a22', stroke: INK, 'stroke-width': 2.1 }, torsoBodyG);
+          el('line', { x1: 0, y1: -th + 6, x2: 0, y2: -th + 22, stroke: INK, 'stroke-width': 1.6 }, torsoBodyG);
+
+          // 2) Black Tactical MOLLE 119 Vest (V-neck cut!)
+          el(
+            'path',
+            {
+              d: `M ${-tw / 2 + 1} ${-th + 1} L -10 ${-th - 2} L 0 ${-th + 22} L 10 ${-th - 2} L ${tw / 2 - 1} ${-th + 1} L ${tw / 2 + 2} 4 Q 0 8 ${-tw / 2 - 2} 4 Z`,
+              fill: 'url(#pmVest)',
+              stroke: INK,
+              'stroke-width': 2.5,
+              'stroke-linejoin': 'round',
+            },
+            torsoBodyG
+          );
+          // Horizontal tactical MOLLE webbing lines & center zipper
+          for (const my of [-32, -25, -18, -11, -4]) {
+            el('line', { x1: -tw / 2 + 2, y1: my, x2: tw / 2 - 2, y2: my, stroke: '#101319', 'stroke-width': 1.7 }, torsoBodyG);
+            el('line', { x1: -tw / 2 + 2, y1: my + 1.5, x2: tw / 2 - 2, y2: my + 1.5, stroke: '#525b6c', 'stroke-width': 0.9, opacity: 0.65 }, torsoBodyG);
+          }
+          el('line', { x1: 0, y1: -th + 22, x2: 0, y2: 6, stroke: '#0f1218', 'stroke-width': 2.6 }, torsoBodyG);
+          // Two center quick-release buckles
+          el('rect', { x: -5.5, y: -29, width: 11, height: 5.5, rx: 1.5, fill: '#2c313c', stroke: '#0f1218', 'stroke-width': 1.2 }, torsoBodyG);
+          el('rect', { x: -5.5, y: -8, width: 11, height: 5.5, rx: 1.5, fill: '#2c313c', stroke: '#0f1218', 'stroke-width': 1.2 }, torsoBodyG);
+
+          // 3) Viewer's Left Chest: White "119 FIRE" Patch!
+          el('rect', { x: -19, y: -44, width: 14, height: 10.5, rx: 1.8, fill: '#faf7f0', stroke: INK, 'stroke-width': 1.3 }, torsoBodyG);
+          const t119 = el('text', { x: -12, y: -37.2, 'text-anchor': 'middle', 'font-size': '6.5', 'font-weight': '900', 'font-family': 'Arial, sans-serif', fill: '#dc2626' }, torsoBodyG);
+          t119.textContent = '119';
+          el('rect', { x: -17.5, y: -36, width: 11, height: 1.8, rx: 0.5, fill: '#1d4ed8' }, torsoBodyG);
+
+          // 4) Viewer's Right Chest: Black Bodycam Badge + Golden Korean 119 Eagle Patch!
+          el('rect', { x: 6, y: -54, width: 11.5, height: 7.5, rx: 1.5, fill: '#191d26', stroke: '#64748b', 'stroke-width': 1 }, torsoBodyG);
+          el('rect', { x: 8.5, y: -52.2, width: 5, height: 3.5, rx: 0.6, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 1 }, torsoBodyG);
+
+          el('rect', { x: 5, y: -44, width: 14, height: 10.5, rx: 1.8, fill: '#faf7f0', stroke: INK, 'stroke-width': 1.3 }, torsoBodyG);
+          el('path', { d: 'M 7 -39 L 10.5 -38.5 L 12 -41.5 L 13.5 -38.5 L 17 -39 L 15 -36.2 L 12 -35 L 9 -36.2 Z', fill: '#f5b82e', stroke: '#a16207', 'stroke-width': 0.8 }, torsoBodyG);
+
+          // 5) Red Radio/Shears Holster on upper-left waist
+          el('rect', { x: -17, y: -31, width: 6.5, height: 16, rx: 2.2, fill: 'url(#pmRedPouch)', stroke: INK, 'stroke-width': 1.4 }, torsoBodyG);
+          el('rect', { x: -16.5, y: -32, width: 5.5, height: 5.5, rx: 1, fill: '#1f232c', stroke: INK, 'stroke-width': 1 }, torsoBodyG);
+
+          // 6) TWO ICONIC BRIGHT RED MEDICAL POUCHES WITH DIAGONAL SILVER REFLECTIVE STRIPES!
+          // Left pouch
+          el('rect', { x: -23, y: -15, width: 17.5, height: 21, rx: 4.5, fill: 'url(#pmRedPouch)', stroke: INK, 'stroke-width': 2 }, torsoBodyG);
+          el('path', { d: 'M -20.5 -4 L -20.5 3 M -20.5 -4 L -15 3', stroke: '#e2e8f0', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, torsoBodyG);
+          el('line', { x1: -14, y1: -10, x2: -8.5, y2: -10, stroke: '#e2e8f0', 'stroke-width': 2 }, torsoBodyG);
+
+          // Right pouch
+          el('rect', { x: 5.5, y: -16, width: 18.5, height: 22, rx: 4.8, fill: 'url(#pmRedPouch)', stroke: INK, 'stroke-width': 2 }, torsoBodyG);
+          el('path', { d: 'M 21 -4 L 21 3 M 21 -4 L 15.5 3', stroke: '#e2e8f0', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, torsoBodyG);
+          el('rect', { x: 16, y: -11, width: 3.5, height: 3.5, fill: '#e2e8f0' }, torsoBodyG);
+        }
+
+        // --- NECK & HEAD (nested inside torsoG!) ---
+        const headPivotG = el('g', { transform: `translate(0, ${-th - 4})` }, torsoG);
+
+        // Neck
+        el('rect', { x: -6.5, y: -9, width: 13, height: 14, rx: 5, fill: '#ebb588', stroke: INK, 'stroke-width': 2.2 }, headPivotG);
+
+        // 119 Paramedic NEAT LOW HAIR BUN behind neck (exact photo detail!)
+        if (def.id === 'paramedic') {
+          el('circle', { cx: -21, cy: -16, r: 9.5, fill: 'url(#hairGrad)', stroke: INK, 'stroke-width': 2.4 }, headPivotG);
+          el('path', { d: 'M -25 -19 Q -21 -23 -16 -18', fill: 'none', stroke: '#7c573f', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, headPivotG);
+        }
+
+        // Head base
+        const headR = def.isKid ? 27 : 24.5;
+        const headCy = -headR - 2;
+
+        // Back ear
+        el('circle', { cx: -headR + 1, cy: headCy + 4, r: 6.2, fill: '#f3be92', stroke: INK, 'stroke-width': 2.2 }, headPivotG);
+
+        // Main warm face circle
+        el('ellipse', { cx: 1, cy: headCy, rx: headR, ry: headR * 0.96, fill: 'url(#skinGrad)', stroke: INK, 'stroke-width': 2.6 }, headPivotG);
+
+        // Soft rosy cheeks
+        el('ellipse', { cx: -9, cy: headCy + 7, rx: 5.5, ry: 3.2, fill: '#f4726a', opacity: 0.36 }, headPivotG);
+        el('ellipse', { cx: 15, cy: headCy + 7, rx: 5, ry: 3.2, fill: '#f4726a', opacity: 0.36 }, headPivotG);
+
+        // Little storybook nose
+        el('path', { d: `M 6 ${headCy + 1} Q 8.5 ${headCy + 3.5} 6 ${headCy + 5}`, fill: 'none', stroke: '#b8764c', 'stroke-width': 1.9, 'stroke-linecap': 'round' }, headPivotG);
+
+        // LIVE EYES (Normal open + Blinking + Happy Arched!)
+        const eyesNormalG = el('g', {}, headPivotG);
+        // Eyebrows
+        el('path', { d: `M -10 ${headCy - 9} Q -5 ${headCy - 12} 0 ${headCy - 9.5}`, fill: 'none', stroke: INK, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, eyesNormalG);
+        el('path', { d: `M 8 ${headCy - 9.5} Q 13 ${headCy - 12} 18 ${headCy - 9}`, fill: 'none', stroke: INK, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, eyesNormalG);
+        // Pupils + warm white sparkle highlights
+        el('ellipse', { cx: -4.5, cy: headCy - 1, rx: 3.3, ry: 4.1, fill: '#2c1b12' }, eyesNormalG);
+        el('circle', { cx: -3.4, cy: headCy - 2.6, r: 1.35, fill: '#ffffff' }, eyesNormalG);
+        el('ellipse', { cx: 12.5, cy: headCy - 1, rx: 3.2, ry: 4.1, fill: '#2c1b12' }, eyesNormalG);
+        el('circle', { cx: 13.6, cy: headCy - 2.6, r: 1.35, fill: '#ffffff' }, eyesNormalG);
+        // Subtle feminine eyelashes for 119 Paramedic
+        if (def.id === 'paramedic') {
+          el('line', { x1: -7.5, y1: headCy - 3, x2: -9.5, y2: headCy - 5, stroke: INK, 'stroke-width': 1.7, 'stroke-linecap': 'round' }, eyesNormalG);
+          el('line', { x1: 15.5, y1: headCy - 3, x2: 17.5, y2: headCy - 5, stroke: INK, 'stroke-width': 1.7, 'stroke-linecap': 'round' }, eyesNormalG);
+        }
+
+        // Closed/Happy arched eyes (used for blink & cheerful jump/wave!)
+        const eyesHappyG = el('g', { opacity: 0 }, headPivotG);
+        el('path', { d: `M -8.5 ${headCy - 1} Q -4.5 ${headCy - 6.5} -0.5 ${headCy - 1}`, fill: 'none', stroke: INK, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, eyesHappyG);
+        el('path', { d: `M 8.5 ${headCy - 1} Q 12.5 ${headCy - 6.5} 16.5 ${headCy - 1}`, fill: 'none', stroke: INK, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, eyesHappyG);
+
+        // LIVE MOUTH (Smile vs Open Talking/Laughing mouth!)
+        const mouthSmile = el(
+          'path',
+          {
+            d: `M -1 ${headCy + 10.5} Q 4.5 ${headCy + 15.5} 10.5 ${headCy + 10.5}`,
+            fill: 'none',
+            stroke: INK,
+            'stroke-width': 2.3,
+            'stroke-linecap': 'round',
+          },
+          headPivotG
+        );
+        const mouthOpen = el('g', { opacity: 0 }, headPivotG);
+        el('path', { d: `M -2 ${headCy + 9.5} Q 4.5 ${headCy + 20} 11 ${headCy + 9.5} Z`, fill: '#c4453d', stroke: INK, 'stroke-width': 2.1, 'stroke-linejoin': 'round' }, mouthOpen);
+        el('path', { d: `M 0 ${headCy + 10.5} Q 4.5 ${headCy + 12.8} 9 ${headCy + 10.5}`, fill: '#ffffff' }, mouthOpen);
+        el('ellipse', { cx: 4.5, cy: headCy + 15, rx: 3.3, ry: 1.8, fill: '#f28482' }, mouthOpen);
+
+        // HAIR & HEADWEAR (tailored per character!)
+        if (def.isKid) {
+          // Fluffy Studio Ghibli boy hair (장현빈 & 장태빈 twins!)
+          el(
+            'path',
+            {
+              d: `M ${-headR} ${headCy + 2} Q ${-headR - 4} ${headCy - 24} -4 ${headCy - headR - 5} Q 18 ${headCy - headR - 5} ${headR + 3} ${headCy - 12} Q ${headR + 1} ${headCy - 3} ${headR - 3} ${headCy - 7} Q 15 ${headCy - 17} 7 ${headCy - 10} Q 1 ${headCy - 18} -7 ${headCy - 10} Q -16 ${headCy - 15} ${-headR + 4} ${headCy + 4} Z`,
+              fill: 'url(#hairGrad)',
+              stroke: INK,
+              'stroke-width': 2.5,
+              'stroke-linejoin': 'round',
+            },
+            headPivotG
+          );
+          // Warm hair highlight arc
+          el('path', { d: `M -12 ${headCy - 21} Q 0 ${headCy - 26} 12 ${headCy - 20}`, fill: 'none', stroke: '#825c42', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.7 }, headPivotG);
+        } else if (def.id === 'firefighter') {
+          // Short friendly hair + iconic RED FIREFIGHTER HELMET with golden badge!
+          el(
+            'path',
+            {
+              d: `M ${-headR + 1} ${headCy} Q ${-headR} ${headCy - 18} 0 ${headCy - 22} Q ${headR} ${headCy - 18} ${headR} ${headCy - 4} L ${headR - 3} ${headCy - 9} Q 0 ${headCy - 14} ${-headR + 5} ${headCy + 2} Z`,
+              fill: 'url(#hairGrad)',
+              stroke: INK,
+              'stroke-width': 2.3,
+            },
+            headPivotG
+          );
+          // Red Firefighter Helmet
+          el(
+            'path',
+            {
+              d: `M ${-headR - 3} ${headCy - 9} Q ${-headR} ${headCy - 36} 2 ${headCy - 37} Q ${headR + 3} ${headCy - 35} ${headR + 4} ${headCy - 10} Z`,
+              fill: 'url(#ffHelmet)',
+              stroke: INK,
+              'stroke-width': 2.6,
+              'stroke-linejoin': 'round',
+            },
+            headPivotG
+          );
+          // Helmet visor brim
+          el(
+            'path',
+            {
+              d: `M ${-headR - 7} ${headCy - 9} Q 2 ${headCy - 16} ${headR + 10} ${headCy - 9} Q 4 ${headCy - 3} ${-headR - 7} ${headCy - 9} Z`,
+              fill: '#c62828',
+              stroke: INK,
+              'stroke-width': 2.4,
+            },
+            headPivotG
+          );
+          // Golden front shield & yellow stripe
+          el('rect', { x: -18, y: headCy - 17, width: 12, height: 3.8, rx: 1, fill: '#fde047', stroke: INK, 'stroke-width': 1 }, headPivotG);
+          el('path', { d: `M 2 ${headCy - 29} L 9 ${headCy - 26} L 7.5 ${headCy - 17} L 2 ${headCy - 14.5} L -3.5 ${headCy - 17} L -5 ${headCy - 26} Z`, fill: '#facc15', stroke: '#92400e', 'stroke-width': 1.4 }, headPivotG);
+        } else if (def.id === 'paramedic') {
+          // PHOTO-ACCURATE BLACK 119 BASEBALL CAP WITH GOLDEN EAGLE EMBLEM!
+          el(
+            'path',
+            {
+              d: `M ${-headR + 1} ${headCy + 2} Q ${-headR} ${headCy - 16} 0 ${headCy - 18} Q ${headR} ${headCy - 16} ${headR} ${headCy - 5} L ${headR - 4} ${headCy - 9} Q 0 ${headCy - 13} ${-headR + 5} ${headCy + 4} Z`,
+              fill: 'url(#hairGrad)',
+              stroke: INK,
+              'stroke-width': 2.2,
+            },
+            headPivotG
+          );
+          // Black baseball cap dome
+          el(
+            'path',
+            {
+              d: `M ${-headR - 1} ${headCy - 11} Q ${-headR} ${headCy - 35} 2 ${headCy - 35} Q ${headR + 2} ${headCy - 34} ${headR + 2} ${headCy - 11} Q 2 ${headCy - 16} ${-headR - 1} ${headCy - 11} Z`,
+              fill: 'url(#pmVest)',
+              stroke: INK,
+              'stroke-width': 2.5,
+            },
+            headPivotG
+          );
+          // Cap top button
+          el('ellipse', { cx: 1, cy: headCy - 35, rx: 4, ry: 2.2, fill: '#222630', stroke: INK, 'stroke-width': 1.5 }, headPivotG);
+          // Curved forward baseball cap visor
+          el(
+            'path',
+            {
+              d: `M ${-headR - 2} ${headCy - 11} Q 4 ${headCy - 17} ${headR + 14} ${headCy - 9} Q 6 ${headCy - 3} ${-headR - 2} ${headCy - 9} Z`,
+              fill: '#181b22',
+              stroke: INK,
+              'stroke-width': 2.4,
+            },
+            headPivotG
+          );
+          // Golden Korean 119 Eagle Emblem on cap front!
+          el(
+            'path',
+            {
+              d: `M -4 ${headCy - 24} L 1 ${headCy - 23} L 3.5 ${headCy - 27} L 6 ${headCy - 23} L 11 ${headCy - 24} L 8.5 ${headCy - 19.5} L 3.5 ${headCy - 17.5} L -1.5 ${headCy - 19.5} Z`,
+              fill: '#facc15',
+              stroke: '#a16207',
+              'stroke-width': 1.1,
+            },
+            headPivotG
+          );
+        }
+
+        // 5) Front arm (in front of torso!)
+        const frontArm = buildArm(true, torsoG);
+
+        // Debug joints on torso & neck
+        const jNeck = el('circle', { class: 'joint-dot', cx: 0, cy: 0, r: 4.5, fill: '#fb923c', stroke: '#7c2d12', 'stroke-width': 1.5, opacity: 0 }, headPivotG);
+        const jRoot = el('circle', { class: 'joint-dot', cx: 0, cy: 0, r: 5.2, fill: '#ef4444', stroke: '#7f1d1d', 'stroke-width': 1.6, opacity: 0 }, hipG);
+
+        const allJoints = [...backLeg.joints, ...frontLeg.joints, ...backArm.joints, ...frontArm.joints, jNeck, jRoot];
+
+        // Speech bubble DOM element
+        const bubble = document.createElement('div');
+        bubble.className = 'speech-bubble';
+        bubble.textContent = def.lineWave;
+        document.getElementById('speechLayer').appendChild(bubble);
+
+        // Name pill on SVG
+        const labelG = el('g', {}, document.getElementById('labelsLayer'));
+        el('rect', { x: -46, y: 12, width: 92, height: 22, rx: 11, fill: 'rgba(255,255,255,0.92)', stroke: def.badgeColor, 'stroke-width': 2.2 }, labelG);
+        const labelTxt = el('text', { x: 0, y: 27, 'text-anchor': 'middle', 'font-family': 'Jua, sans-serif', 'font-size': '13.5', fill: def.badgeColor }, labelG);
+        labelTxt.textContent = def.name;
+
+        return {
+          def,
+          root,
+          shadow,
+          flipG,
+          hipG,
+          torsoG,
+          headPivotG,
+          frontLeg,
+          backLeg,
+          frontArm,
+          backArm,
+          eyesNormalG,
+          eyesHappyG,
+          mouthSmile,
+          mouthOpen,
+          allJoints,
+          bubble,
+          labelG,
+          // Dynamic pose state (smoothly interpolated!)
+          x: 480,
+          baseX: 480,
+          y: 472,
+          dir: 1,
+          phase: Math.random() * Math.PI * 2,
+          blinkTimer: 1.5 + Math.random() * 2.5,
+          isBlinking: false,
+          dustTimer: 0,
+          pose: {
+            hipOffsetY: 0,
+            torsoDeg: 0,
+            headDeg: 0,
+            fThigh: 0,
+            fKnee: 6,
+            fAnkle: 0,
+            bThigh: 0,
+            bKnee: 6,
+            bAnkle: 0,
+            fUpper: 8,
+            fElbow: -14,
+            fHand: 0,
+            bUpper: -8,
+            bElbow: -14,
+            bHand: 0,
+            openWaveHand: 0,
+          },
+        };
+      }
+
+      // Dust puff helper
+      const dustLayer = document.getElementById('dustLayer');
+      const dusts = [];
+      function spawnDust(x, y, dir) {
+        const c = el('circle', { cx: x, cy: y - 4, r: 5 + Math.random() * 4, fill: 'rgba(255, 248, 232, 0.78)' }, dustLayer);
+        dusts.push({ node: c, x, y: y - 4, vx: -dir * (18 + Math.random() * 22), vy: -14 - Math.random() * 14, life: 0.48, maxLife: 0.48 });
+      }
+
+      // Global UI state
+      let selectedChar = 'all';
+      let currentAction = 'walk';
+      let showJoints = false;
+      let slowMo = false;
+      let currentBg = 'station';
+
+      const charsLayer = document.getElementById('charsLayer');
+      const rigs = {
+        hyunbin: createCharacterRig(CHAR_DEFS.hyunbin, charsLayer),
+        taebin: createCharacterRig(CHAR_DEFS.taebin, charsLayer),
+        firefighter: createCharacterRig(CHAR_DEFS.firefighter, charsLayer),
+        paramedic: createCharacterRig(CHAR_DEFS.paramedic, charsLayer),
+      };
+
+      const order = ['hyunbin', 'taebin', 'firefighter', 'paramedic'];
+      const groupSlots = { hyunbin: 145, taebin: 350, firefighter: 585, paramedic: 810 };
+
+      function applyLayout() {
+        for (const id of order) {
+          const r = rigs[id];
+          const visible = selectedChar === 'all' || selectedChar === id;
+          r.root.style.display = visible ? '' : 'none';
+          r.labelG.style.display = visible ? '' : 'none';
+          if (!visible) r.bubble.classList.remove('show');
+          r.baseX = selectedChar === 'all' ? groupSlots[id] : 480;
+          r.x = r.baseX;
+          r.dir = 1;
+          // Bigger hero zoom when viewing a single character!
+          r.renderScale = selectedChar === 'all' ? r.def.scale * 0.96 : r.def.scale * 1.48;
+          r.y = selectedChar === 'all' ? 470 : 486;
+        }
+      }
+
+      function selectChar(id) {
+        selectedChar = id;
+        document.querySelectorAll('.char-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.char === id);
+        });
+        applyLayout();
+        triggerSpeechIfNeeded();
+      }
+
+      function selectBg(bg) {
+        currentBg = bg;
+        document.querySelectorAll('[data-bg]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.bg === bg);
+        });
+        document.getElementById('bgStation').classList.toggle('visible', bg === 'station');
+        document.getElementById('bgInside').classList.toggle('visible', bg === 'inside');
+        document.getElementById('studioBackdrop').style.opacity = bg === 'studio' ? '1' : '0';
+      }
+
+      function selectAction(act) {
+        currentAction = act;
+        document.querySelectorAll('.act-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.act === act);
+        });
+        triggerSpeechIfNeeded();
+      }
+
+      function toggleJoints() {
+        showJoints = !showJoints;
+        const btn = document.getElementById('btnJoints');
+        btn.classList.toggle('active', showJoints);
+        btn.textContent = showJoints ? '🦴 관절 보기 ON' : '🦴 관절 보기 OFF';
+        for (const id of order) {
+          rigs[id].allJoints.forEach((j) => j.setAttribute('opacity', showJoints ? '0.92' : '0'));
+        }
+      }
+
+      function toggleSlow() {
+        slowMo = !slowMo;
+        document.getElementById('btnSlow').classList.toggle('active', slowMo);
+      }
+
+      function triggerSpeechIfNeeded() {
+        const activeIds = selectedChar === 'all' ? order : [selectedChar];
+        for (const id of order) {
+          const r = rigs[id];
+          const show =
+            activeIds.includes(id) &&
+            (currentAction === 'wave' || currentAction === 'talk' || currentAction === 'cheer');
+          if (show) {
+            r.bubble.textContent =
+              currentAction === 'wave'
+                ? r.def.lineWave
+                : currentAction === 'talk'
+                  ? r.def.lineTalk
+                  : r.def.lineCheer;
+            r.bubble.classList.add('show');
+          } else {
+            r.bubble.classList.remove('show');
+          }
+        }
+
+        // Speak English aloud when user clicks "영어 말하기"!
+        if (currentAction === 'talk' && 'speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const speaker = selectedChar === 'all' ? rigs.paramedic : rigs[selectedChar];
+            const utt = new SpeechSynthesisUtterance(speaker.def.lineTalk);
+            utt.lang = 'en-US';
+            utt.rate = 0.92;
+            utt.pitch = speaker.def.isKid ? 1.25 : 1.05;
+            window.speechSynthesis.speak(utt);
+          } catch (_) {}
+        }
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      // Compute anatomically accurate multi-joint target pose for each animation!
+      function computeTargetPose(r, act) {
+        const p = r.phase;
+        const t = {
+          hipOffsetY: 0,
+          torsoDeg: 0,
+          headDeg: 0,
+          fThigh: -3,
+          fKnee: 6,
+          fAnkle: 0,
+          bThigh: 4,
+          bKnee: 8,
+          bAnkle: 0,
+          fUpper: 8,
+          fElbow: -14,
+          fHand: 0,
+          bUpper: -8,
+          bElbow: -14,
+          bHand: 0,
+          openWaveHand: 0,
+          happyEyes: false,
+          mouthOpen: false,
+        };
+
+        if (act === 'idle') {
+          const br = Math.sin(p * 0.45);
+          t.hipOffsetY = br * -1.8;
+          t.torsoDeg = br * 1.2;
+          t.headDeg = Math.sin(p * 0.32) * 2.5;
+          t.fUpper = 7 + br * 2.2;
+          t.fElbow = -15 - br * 2;
+          t.bUpper = -6 - br * 2.2;
+          t.bElbow = -15 - br * 2;
+        } else if (act === 'walk') {
+          // Textbook 2-segment human walk cycle (real knee bend + ankle push-off + opposite elbow swing!)
+          const pf = p;
+          const pb = p + Math.PI;
+          const sf = Math.sin(pf), cf = Math.cos(pf);
+          const sb = Math.sin(pb), cb = Math.cos(pb);
+
+          t.fThigh = sf * 30;
+          t.fKnee = 6 + Math.max(0, -cf) * 48 + Math.max(0, sf) * 14;
+          t.fAnkle = sf > 0 ? -sf * 16 : -Math.max(0, -cf) * 10;
+
+          t.bThigh = sb * 30;
+          t.bKnee = 6 + Math.max(0, -cb) * 48 + Math.max(0, sb) * 14;
+          t.bAnkle = sb > 0 ? -sb * 16 : -Math.max(0, -cb) * 10;
+
+          // Double-frequency vertical stride bob (highest at passing, lowest at contact)
+          t.hipOffsetY = -Math.abs(Math.cos(pf)) * 6.5 + 3.5;
+          t.torsoDeg = 4.5 + Math.sin(pf * 2) * 1.8;
+          t.headDeg = -2 + Math.sin(pf * 2 - 0.6) * 2.4;
+
+          // Opposite arms with true elbow flexion!
+          t.fUpper = sb * 26;
+          t.fElbow = -16 - Math.max(0, -sb) * 32;
+          t.bUpper = sf * 26;
+          t.bElbow = -16 - Math.max(0, -sf) * 32;
+        } else if (act === 'run') {
+          const pf = p * 1.48;
+          const pb = pf + Math.PI;
+          const sf = Math.sin(pf), cf = Math.cos(pf);
+          const sb = Math.sin(pb), cb = Math.cos(pb);
+
+          t.fThigh = sf * 46 - 4;
+          t.fKnee = 12 + Math.max(0, -cf) * 72 + Math.max(0, sf) * 24;
+          t.fAnkle = sf > 0 ? -sf * 24 : -10;
+
+          t.bThigh = sb * 46 - 4;
+          t.bKnee = 12 + Math.max(0, -cb) * 72 + Math.max(0, sb) * 24;
+          t.bAnkle = sb > 0 ? -sb * 24 : -10;
+
+          t.hipOffsetY = -Math.abs(Math.cos(pf)) * 14 + 4;
+          t.torsoDeg = 12 + Math.sin(pf * 2) * 3;
+          t.headDeg = -6 + Math.sin(pf * 2 - 0.5) * 3;
+
+          t.fUpper = sb * 44;
+          t.fElbow = -56 - Math.max(0, -sb) * 32;
+          t.bUpper = sf * 44;
+          t.bElbow = -56 - Math.max(0, -sf) * 32;
+          t.mouthOpen = true;
+        } else if (act === 'wave') {
+          // Real 2-stage friendly wave: shoulder lifts out, elbow bends up, forearm + open hand wave with follow-through!
+          const w = Math.sin(p * 1.45);
+          const wLag = Math.sin(p * 1.45 - 0.55);
+          t.hipOffsetY = Math.sin(p * 0.72) * -2.2;
+          t.torsoDeg = -3 + w * 2.2;
+          t.headDeg = 6 + w * 3.5;
+
+          // Far/right arm raised cleanly out and up away from face/cap!
+          t.bUpper = -114 + w * 6;
+          t.bElbow = -26 + w * 24;
+          t.bHand = wLag * 16;
+          t.openWaveHand = 1;
+
+          // Near arm relaxed on hip/side
+          t.fUpper = 12 + Math.sin(p * 0.72) * 3;
+          t.fElbow = -22;
+          t.happyEyes = true;
+          t.mouthOpen = Math.sin(p * 0.72) > 0.15;
+        } else if (act === 'talk') {
+          // Expressive English speaking: live lip-sync + natural hand gesture + friendly head nods!
+          const g1 = Math.sin(p * 0.9);
+          const g2 = Math.sin(p * 1.35 + 1.1);
+          t.hipOffsetY = Math.sin(p * 0.9) * -2;
+          t.torsoDeg = 2 + g1 * 2.5;
+          t.headDeg = g2 * 5.5;
+
+          t.bUpper = -44 + g1 * 18;
+          t.bElbow = -64 + g2 * 22;
+          t.bHand = g2 * 14;
+          t.openWaveHand = 1;
+
+          t.fUpper = -18 - g1 * 12;
+          t.fElbow = -48 - g2 * 16;
+
+          // Rapid lively speech syllable mouth open/close
+          t.mouthOpen = Math.sin(p * 3.8) + Math.sin(p * 6.3) * 0.5 > 0.05;
+        } else if (act === 'cheer') {
+          // Authentic 3-stage Pixar Jump: Anticipation crouch -> Airborne joy -> Cushioned landing!
+          const u = ((p * 0.36) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2);
+          if (u < 0.22) {
+            // Anticipation crouch (bend knees!)
+            const k = Math.sin((u / 0.22) * Math.PI * 0.5);
+            t.hipOffsetY = k * 14;
+            t.torsoDeg = k * 10;
+            t.fThigh = -k * 30;
+            t.fKnee = 6 + k * 54;
+            t.fAnkle = -k * 20;
+            t.bThigh = -k * 24;
+            t.bKnee = 8 + k * 50;
+            t.bAnkle = -k * 18;
+            t.fUpper = 18 + k * 22;
+            t.fElbow = -28;
+            t.bUpper = 14 + k * 20;
+            t.bElbow = -28;
+          } else if (u < 0.7) {
+            // Airborne jump!
+            const air = Math.sin(((u - 0.22) / 0.48) * Math.PI);
+            t.hipOffsetY = -air * 52;
+            t.torsoDeg = -air * 5;
+            t.headDeg = -air * 6;
+            t.fThigh = -air * 20;
+            t.fKnee = 10 + air * 34;
+            t.fAnkle = air * 18;
+            t.bThigh = air * 16;
+            t.bKnee = 10 + air * 42;
+            t.bAnkle = air * 22;
+            // Both arms shoot joyfully overhead in a wide open V-shape (ZERO face overlap!)
+            t.fUpper = 144 + Math.sin(p * 3) * 8;
+            t.fElbow = 16;
+            t.bUpper = -144 - Math.sin(p * 3) * 8;
+            t.bElbow = -16;
+            t.openWaveHand = 1;
+            t.happyEyes = true;
+            t.mouthOpen = true;
+          } else {
+            // Cushioned landing recovery
+            const land = Math.sin(((u - 0.7) / 0.3) * Math.PI);
+            t.hipOffsetY = land * 10;
+            t.torsoDeg = land * 6;
+            t.fThigh = -land * 20;
+            t.fKnee = 6 + land * 38;
+            t.bThigh = -land * 16;
+            t.bKnee = 8 + land * 34;
+            t.fUpper = -40 * (1 - land) + 12 * land;
+            t.bUpper = -40 * (1 - land) - 8 * land;
+            t.fElbow = -24;
+            t.bElbow = -24;
+            t.happyEyes = true;
+          }
+        }
+
+        return t;
+      }
+
+      // Main 60fps animation loop
+      let lastTs = performance.now();
+      function tick(now) {
+        const rawDt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        const dt = rawDt * (slowMo ? 0.38 : 1.0);
+        const stageRect = document.getElementById('stageShell').getBoundingClientRect();
+
+        for (const id of order) {
+          const r = rigs[id];
+          if (r.root.style.display === 'none') continue;
+
+          // Advance phase & horizontal travel during walk/run
+          const speed = currentAction === 'run' ? 7.0 : 5.4;
+          r.phase += dt * speed;
+
+          if (currentAction === 'walk' || currentAction === 'run') {
+            const moveSpd = (currentAction === 'run' ? 145 : 78) * (selectedChar === 'all' ? 0.75 : 1.15);
+            r.x += r.dir * moveSpd * dt;
+            const range = selectedChar === 'all' ? 68 : 240;
+            if (r.x > r.baseX + range) {
+              r.x = r.baseX + range;
+              r.dir = -1;
+            } else if (r.x < r.baseX - range) {
+              r.x = r.baseX - range;
+              r.dir = 1;
+            }
+            r.dustTimer -= dt;
+            if (r.dustTimer <= 0) {
+              spawnDust(r.x - r.dir * 12, r.y, r.dir);
+              r.dustTimer = currentAction === 'run' ? 0.16 : 0.32;
+            }
+          } else {
+            // Smoothly glide back to home position
+            r.x = lerp(r.x, r.baseX, Math.min(1, dt * 4.5));
+            r.dir = 1;
+          }
+
+          // Natural periodic eye blink
+          r.blinkTimer -= rawDt;
+          if (r.blinkTimer <= 0) {
+            r.isBlinking = !r.isBlinking;
+            r.blinkTimer = r.isBlinking ? 0.13 : 2.1 + Math.random() * 2.6;
+          }
+
+          // Smoothly blend pose angles (no snapping!)
+          const tgt = computeTargetPose(r, currentAction);
+          const blend = Math.min(1, rawDt * 13);
+          for (const k of Object.keys(r.pose)) {
+            r.pose[k] = lerp(r.pose[k], tgt[k], blend);
+          }
+
+          const P = r.pose;
+          const sc = r.renderScale;
+
+          // Apply transforms to hierarchical skeleton!
+          r.root.setAttribute('transform', `translate(${r.x.toFixed(1)}, ${r.y.toFixed(1)}) scale(${sc.toFixed(3)})`);
+          r.flipG.setAttribute('transform', `scale(${r.dir}, 1)`);
+          r.hipG.setAttribute('transform', `translate(0, ${(-r.def.hipY + P.hipOffsetY).toFixed(2)})`);
+          r.torsoG.setAttribute('transform', `rotate(${P.torsoDeg.toFixed(2)})`);
+          r.headPivotG.setAttribute('transform', `translate(0, ${(-r.def.torsoH - 4).toFixed(1)}) rotate(${P.headDeg.toFixed(2)})`);
+
+          // Legs (hip -> knee -> ankle)
+          r.frontLeg.thighG.setAttribute('transform', `translate(-7, 0) rotate(${P.fThigh.toFixed(2)})`);
+          r.frontLeg.kneeG.setAttribute('transform', `translate(0, ${r.def.thighLen}) rotate(${P.fKnee.toFixed(2)})`);
+          r.frontLeg.ankleG.setAttribute('transform', `translate(0, ${r.def.shinLen}) rotate(${P.fAnkle.toFixed(2)})`);
+
+          r.backLeg.thighG.setAttribute('transform', `translate(8, 0) rotate(${P.bThigh.toFixed(2)})`);
+          r.backLeg.kneeG.setAttribute('transform', `translate(0, ${r.def.thighLen}) rotate(${P.bKnee.toFixed(2)})`);
+          r.backLeg.ankleG.setAttribute('transform', `translate(0, ${r.def.shinLen}) rotate(${P.bAnkle.toFixed(2)})`);
+
+          // Arms (shoulder -> elbow -> wrist)
+          const shY = -(r.def.torsoH - 9);
+          r.frontArm.upperG.setAttribute('transform', `translate(-18, ${shY}) rotate(${P.fUpper.toFixed(2)})`);
+          r.frontArm.elbowG.setAttribute('transform', `translate(0, ${r.def.upperArmLen}) rotate(${P.fElbow.toFixed(2)})`);
+          r.frontArm.handG.setAttribute('transform', `translate(0, ${r.def.forearmLen + 2}) rotate(${P.fHand.toFixed(2)})`);
+
+          r.backArm.upperG.setAttribute('transform', `translate(17, ${shY}) rotate(${P.bUpper.toFixed(2)})`);
+          r.backArm.elbowG.setAttribute('transform', `translate(0, ${r.def.upperArmLen}) rotate(${P.bElbow.toFixed(2)})`);
+          r.backArm.handG.setAttribute('transform', `translate(0, ${r.def.forearmLen + 2}) rotate(${P.bHand.toFixed(2)})`);
+
+          // Switch waving hand open vs relaxed smoothly
+          const waveOpen = P.openWaveHand > 0.45;
+          r.backArm.openHand.setAttribute('opacity', waveOpen ? '1' : '0');
+          r.backArm.relaxedHand.setAttribute('opacity', waveOpen ? '0' : '1');
+
+          // Dynamic shadow shrink on jump
+          const jumpScale = Math.max(0.55, 1 + P.hipOffsetY * 0.008);
+          r.shadow.setAttribute('transform', `scale(${jumpScale.toFixed(2)}, 1)`);
+          r.shadow.setAttribute('opacity', Math.max(0.14, 0.32 * jumpScale).toFixed(2));
+
+          // Face expressions (blink / happy / talk mouth!)
+          const useHappyEyes = tgt.happyEyes || r.isBlinking;
+          r.eyesNormalG.setAttribute('opacity', useHappyEyes ? '0' : '1');
+          r.eyesHappyG.setAttribute('opacity', useHappyEyes ? '1' : '0');
+          r.mouthSmile.setAttribute('opacity', tgt.mouthOpen ? '0' : '1');
+          r.mouthOpen.setAttribute('opacity', tgt.mouthOpen ? '1' : '0');
+
+          // Follow nameplate & speech bubble
+          r.labelG.setAttribute('transform', `translate(${r.x.toFixed(1)}, ${r.y.toFixed(1)})`);
+          if (r.bubble.classList.contains('show')) {
+            const headTopSvgY = r.y - (r.def.hipY + r.def.torsoH + 68) * sc + P.hipOffsetY * sc;
+            const pxX = (r.x / 960) * stageRect.width;
+            const pxY = Math.max(46, (headTopSvgY / 540) * stageRect.height);
+            r.bubble.style.left = `${pxX}px`;
+            r.bubble.style.top = `${pxY}px`;
+          }
+        }
+
+        // Update dust particles
+        for (let i = dusts.length - 1; i >= 0; i--) {
+          const d = dusts[i];
+          d.life -= dt;
+          if (d.life <= 0) {
+            d.node.remove();
+            dusts.splice(i, 1);
+            continue;
+          }
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          const ratio = d.life / d.maxLife;
+          d.node.setAttribute('cx', d.x.toFixed(1));
+          d.node.setAttribute('cy', d.y.toFixed(1));
+          d.node.setAttribute('opacity', (ratio * 0.72).toFixed(2));
+          d.node.setAttribute('r', ((1.4 - ratio * 0.5) * 6).toFixed(1));
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Initialize
+      applyLayout();
+      selectBg('station');
+      selectAction('walk');
+      requestAnimationFrame(tick);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>🎬 AI 모션 영상 루프 미리보기 (Gemini Omni 1.2 Flash)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&family=Nunito:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family: 'Nunito', 'Jua', sans-serif;
+        background: linear-gradient(180deg, #fff9ee 0%, #f4ead7 100%);
+        color: #3d2817;
+        min-height: 100vh;
+        padding: 16px 14px 48px;
+      }
+
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .header {
+        background: rgba(255, 253, 248, 0.96);
+        border: 3px solid #e6d1b1;
+        border-radius: 24px;
+        padding: 16px 20px;
+        box-shadow: 0 10px 26px rgba(92, 60, 26, 0.1);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .header h1 {
+        font-family: 'Jua', sans-serif;
+        font-size: 1.48rem;
+        color: #b91c1c;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .header p {
+        font-size: 0.92rem;
+        color: #7c5c40;
+        margin-top: 3px;
+      }
+
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .nav-pill {
+        text-decoration: none;
+        background: #fff;
+        border: 2px solid #d6bea0;
+        color: #5c3d22;
+        border-radius: 999px;
+        padding: 7px 13px;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.86rem;
+      }
+
+      .nav-pill.highlight {
+        background: #fef3c7;
+        border-color: #f59e0b;
+        color: #92400e;
+      }
+
+      .panel {
+        background: rgba(255, 253, 248, 0.98);
+        border: 3px solid #e6d1b1;
+        border-radius: 26px;
+        padding: 16px 18px 20px;
+        box-shadow: 0 12px 30px rgba(92, 60, 26, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+
+      .controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+      }
+
+      .group-label {
+        font-family: 'Jua', sans-serif;
+        font-size: 0.88rem;
+        color: #8b6a4b;
+        margin-right: 3px;
+      }
+
+      .chip-btn {
+        border: 2px solid #dfc8a9;
+        background: #fffaf0;
+        color: #4f351e;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.92rem;
+        cursor: pointer;
+        transition: all 0.16s ease;
+      }
+
+      .chip-btn:hover {
+        transform: translateY(-1px);
+        background: #fff3da;
+      }
+
+      .chip-btn.active {
+        background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+        border-color: #b91c1c;
+        color: #fff;
+        box-shadow: 0 5px 14px rgba(220, 38, 38, 0.28);
+      }
+
+      .chip-btn.teal.active {
+        background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%);
+        border-color: #115e59;
+        box-shadow: 0 5px 14px rgba(15, 118, 110, 0.28);
+      }
+
+      .chip-btn.blue.active {
+        background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+        border-color: #1d4ed8;
+        box-shadow: 0 5px 14px rgba(37, 99, 235, 0.28);
+      }
+
+      /* Stage */
+      .stage-shell {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        min-height: 340px;
+        max-height: 550px;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 3px solid #d9bfa0;
+        background: #e9d9be;
+      }
+
+      .stage-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center bottom;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+      }
+
+      .stage-bg.visible {
+        opacity: 1;
+      }
+
+      .studio-bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #fffdf8 0%, #f5e9d3 68%, #ddc098 68%, #c9a474 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+      }
+
+      .studio-bg.visible {
+        opacity: 1;
+      }
+
+      .actor-wrap {
+        position: absolute;
+        bottom: 4%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        pointer-events: none;
+        transition: width 0.28s ease, height 0.28s ease, bottom 0.28s ease;
+      }
+
+      .actor-shadow {
+        position: absolute;
+        bottom: 6%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 46%;
+        height: 16px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, rgba(46, 28, 12, 0.36) 0%, transparent 74%);
+        z-index: 1;
+      }
+
+      .actor-canvas {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .actor-speech {
+        position: absolute;
+        top: 6%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.96);
+        border: 2.5px solid #f59e0b;
+        border-radius: 999px;
+        padding: 5px 13px;
+        font-family: 'Fredoka', 'Jua', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #9a3412;
+        white-space: nowrap;
+        box-shadow: 0 6px 16px rgba(68, 42, 16, 0.16);
+        z-index: 4;
+      }
+
+      .actor-tag {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.94);
+        border: 2px solid #dc2626;
+        border-radius: 999px;
+        padding: 3px 12px;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.84rem;
+        color: #991b1b;
+        white-space: nowrap;
+        z-index: 4;
+      }
+
+      .actor-tag.blue {
+        border-color: #2563eb;
+        color: #1d4ed8;
+      }
+
+      .actor-tag.orange {
+        border-color: #ea580c;
+        color: #9a3412;
+      }
+
+      .status-pill {
+        position: absolute;
+        top: 12px;
+        left: 14px;
+        z-index: 10;
+        background: rgba(255, 253, 248, 0.92);
+        border: 2px solid #e6d1b1;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.82rem;
+        color: #6b4e34;
+      }
+
+      .tune-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        background: #fbf4e6;
+        border: 2px solid #ead8bd;
+        border-radius: 16px;
+        font-size: 0.88rem;
+      }
+
+      .slider-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .slider-group label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'Jua', sans-serif;
+        color: #5c3d22;
+      }
+
+      .slider-group input[type='range'] {
+        accent-color: #dc2626;
+        width: 110px;
+      }
+
+      /* Hidden video sources */
+      .hidden-videos {
+        position: fixed;
+        width: 1px;
+        height: 1px;
+        opacity: 0.001;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      @media (max-width: 680px) {
+        .header h1 {
+          font-size: 1.22rem;
+        }
+        .chip-btn {
+          padding: 7px 11px;
+          font-size: 0.84rem;
+        }
+        .actor-speech {
+          font-size: 0.78rem;
+          padding: 3px 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="header">
+        <div>
+          <h1>🎬 AI 모션 영상 루프 미리보기 (동화 수채화 × Gemini Omni 1.2 Flash)</h1>
+          <p>
+            수채화 일러스트를 실제 AI 애니메이션 영상 루프로 생성하고, 배경을 투명하게 제거해 소방서 위에 합성했습니다!
+          </p>
+        </div>
+        <div class="nav-links">
+          <a class="nav-pill" href="/rig-preview.html">🦴 방법 3 (다관절 SVG)</a>
+          <a class="nav-pill highlight" href="/animation-preview.html">← 기존 미리보기</a>
+        </div>
+      </header>
+
+      <section class="panel">
+        <!-- View Mode & Background Switcher -->
+        <div class="controls-row">
+          <div class="btn-group">
+            <span class="group-label">장면:</span>
+            <button type="button" class="chip-btn active" data-mode="all" onclick="setMode('all')">
+              🌟 3명 소방서 합동 무대
+            </button>
+            <button type="button" class="chip-btn" data-mode="hb-wave" onclick="setMode('hb-wave')">
+              👋 장현빈 손 흔들기
+            </button>
+            <button type="button" class="chip-btn" data-mode="hb-walk" onclick="setMode('hb-walk')">
+              🚶 장현빈 걷기 루프
+            </button>
+            <button type="button" class="chip-btn" data-mode="ff-wave" onclick="setMode('ff-wave')">
+              🧑‍🚒 소방대원 인사
+            </button>
+            <button type="button" class="chip-btn" data-mode="pm-wave" onclick="setMode('pm-wave')">
+              🩺 119 구급대원 인사
+            </button>
+          </div>
+
+          <div class="btn-group">
+            <span class="group-label">배경:</span>
+            <button type="button" class="chip-btn blue active" data-bg="station" onclick="setBg('station')">
+              🚒 소방서 앞
+            </button>
+            <button type="button" class="chip-btn blue" data-bg="inside" onclick="setBg('inside')">
+              🏠 소방서 실내
+            </button>
+            <button type="button" class="chip-btn blue" data-bg="studio" onclick="setBg('studio')">
+              ☀️ 스튜디오
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage -->
+        <div class="stage-shell" id="stageShell">
+          <div class="status-pill" id="statusPill">✨ AI 모션 루프 재생 중 (실시간 투명 크로마키)</div>
+
+          <div class="studio-bg" id="bgStudio"></div>
+          <img class="stage-bg visible" id="bgStation" src="/assets/station-siheung.jpg" alt="시흥시청소방서" />
+          <img class="stage-bg" id="bgInside" src="/assets/inside-station.jpg" alt="소방서 실내" />
+
+          <!-- Actor 1: Hyunbin -->
+          <div class="actor-wrap" id="actorHyunbin" style="left: 24%; width: 26%; height: 74%;">
+            <div class="actor-speech" id="speechHyunbin">Hello! 119!</div>
+            <div class="actor-shadow"></div>
+            <canvas class="actor-canvas" id="canvasHyunbin" width="360" height="640"></canvas>
+            <div class="actor-tag blue" id="tagHyunbin">👦 장현빈</div>
+          </div>
+
+          <!-- Actor 2: Firefighter -->
+          <div class="actor-wrap" id="actorFirefighter" style="left: 55%; width: 29%; height: 84%;">
+            <div class="actor-speech">Welcome to 119!</div>
+            <div class="actor-shadow"></div>
+            <canvas class="actor-canvas" id="canvasFirefighter" width="360" height="640"></canvas>
+            <div class="actor-tag orange">🧑‍🚒 소방대원</div>
+          </div>
+
+          <!-- Actor 3: 119 Paramedic -->
+          <div class="actor-wrap" id="actorParamedic" style="left: 80%; width: 29%; height: 84%;">
+            <div class="actor-speech">Hi! Stay safe!</div>
+            <div class="actor-shadow"></div>
+            <canvas class="actor-canvas" id="canvasParamedic" width="360" height="640"></canvas>
+            <div class="actor-tag">🩺 119 구급대원</div>
+          </div>
+        </div>
+
+        <!-- Fine-tune & Action Bar -->
+        <div class="tune-bar">
+          <div class="btn-group">
+            <button type="button" class="chip-btn teal active" id="btnHbWalkToggle" onclick="toggleHyunbinMotion()">
+              🚶 장현빈: 걷기 / 손 흔들기 전환
+            </button>
+            <button type="button" class="chip-btn" id="btnRawToggle" onclick="toggleRaw()">
+              🟩 원본 크로마키 비교 OFF
+            </button>
+            <button type="button" class="chip-btn" onclick="speakDemo()">
+              🔊 영어 인사 듣기
+            </button>
+          </div>
+          <div class="slider-group">
+            <label>
+              투명화 감도
+              <input type="range" id="keyRange" min="0.18" max="0.52" step="0.01" value="0.33" />
+            </label>
+            <label>
+              속도
+              <input type="range" id="speedRange" min="0.5" max="1.4" step="0.05" value="1.0" oninput="updateSpeed(this.value)" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Hidden Looping Video Elements -->
+    <div class="hidden-videos">
+      <video id="vidHbWave" src="/assets/motion/hyunbin-wave.mp4" loop muted playsinline autoplay preload="auto"></video>
+      <video id="vidHbWalk" src="/assets/motion/hyunbin-walk.mp4" loop muted playsinline autoplay preload="auto"></video>
+      <video id="vidFfWave" src="/assets/motion/firefighter-wave.mp4" loop muted playsinline autoplay preload="auto"></video>
+      <video id="vidPmWave" src="/assets/motion/paramedic-wave.mp4" loop muted playsinline autoplay preload="auto"></video>
+    </div>
+
+    <script>
+      const videos = {
+        hbWave: document.getElementById('vidHbWave'),
+        hbWalk: document.getElementById('vidHbWalk'),
+        ffWave: document.getElementById('vidFfWave'),
+        pmWave: document.getElementById('vidPmWave'),
+      };
+
+      // Ensure autoplay kicks off smoothly across browsers
+      function ensurePlayAll() {
+        Object.values(videos).forEach((v) => {
+          v.muted = true;
+          v.play().catch(() => {});
+        });
+      }
+      window.addEventListener('pointerdown', ensurePlayAll, { once: false });
+      ensurePlayAll();
+
+      // WebGL Chroma-Key Renderer (0.2ms/frame GPU accelerated with green despill!)
+      function createChromaRenderer(canvas) {
+        const gl = canvas.getContext('webgl', { premultipliedAlpha: false, alpha: true, antialias: true });
+        if (!gl) return createFallback2DRenderer(canvas);
+
+        const vsSrc = `
+          attribute vec2 aPos;
+          varying vec2 vUv;
+          void main() {
+            vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+            gl_Position = vec4(aPos, 0.0, 1.0);
+          }
+        `;
+        const fsSrc = `
+          precision mediump float;
+          uniform sampler2D uTex;
+          uniform float uThreshold;
+          uniform float uRaw;
+          varying vec2 vUv;
+
+          void main() {
+            vec4 c = texture2D(uTex, vUv);
+            if (uRaw > 0.5) {
+              gl_FragColor = vec4(c.rgb, 1.0);
+              return;
+            }
+            // Measure how strongly pixel matches pure chroma green (#00FF00)
+            float rbMax = max(c.r, c.b);
+            float greenExcess = c.g - rbMax;
+
+            // Smooth alpha matte around threshold
+            float alpha = 1.0 - smoothstep(uThreshold * 0.48, uThreshold * 1.08, greenExcess);
+
+            // Also cleanly trim very bright pure-green pixels near edges
+            if (c.g > 0.45 && greenExcess > uThreshold * 0.85) {
+              alpha = min(alpha, 0.0);
+            }
+
+            // Despill: neutralize subtle green bounce light on outlines/hair/shoes
+            vec3 rgb = c.rgb;
+            if (greenExcess > 0.04) {
+              float spill = clamp((greenExcess - 0.04) * 1.45, 0.0, 1.0);
+              rgb.g = mix(rgb.g, rbMax * 0.98, spill * 0.85);
+            }
+
+            gl_FragColor = vec4(rgb, alpha);
+          }
+        `;
+
+        function compile(type, src) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        }
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'aPos');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        const uThreshold = gl.getUniformLocation(prog, 'uThreshold');
+        const uRaw = gl.getUniformLocation(prog, 'uRaw');
+
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        return function render(video, threshold, rawMode) {
+          if (!video || video.readyState < 2) return;
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+          gl.uniform1f(uThreshold, threshold);
+          gl.uniform1f(uRaw, rawMode ? 1.0 : 0.0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        };
+      }
+
+      // 2D Canvas fallback if WebGL is unavailable
+      function createFallback2DRenderer(canvas) {
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        return function render(video, threshold, rawMode) {
+          if (!video || video.readyState < 2) return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          if (rawMode) return;
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = img.data;
+          const thr = threshold * 255;
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            const rbMax = r > b ? r : b;
+            const ex = g - rbMax;
+            if (ex > thr * 0.65) {
+              const t = Math.min(1, Math.max(0, (ex - thr * 0.5) / (thr * 0.55)));
+              d[i + 3] = Math.round((1 - t) * 255);
+            }
+            if (ex > 10) d[i + 1] = Math.min(g, rbMax + 6);
+          }
+          ctx.putImageData(img, 0, 0);
+        };
+      }
+
+      const renderers = {
+        hyunbin: createChromaRenderer(document.getElementById('canvasHyunbin')),
+        firefighter: createChromaRenderer(document.getElementById('canvasFirefighter')),
+        paramedic: createChromaRenderer(document.getElementById('canvasParamedic')),
+      };
+
+      const actorEls = {
+        hyunbin: document.getElementById('actorHyunbin'),
+        firefighter: document.getElementById('actorFirefighter'),
+        paramedic: document.getElementById('actorParamedic'),
+      };
+
+      let mode = 'all';
+      let hbIsWalking = false;
+      let rawMode = false;
+      let hbX = 24;
+      let hbDir = 1;
+
+      function setMode(newMode) {
+        mode = newMode;
+        document.querySelectorAll('[data-mode]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mode === newMode);
+        });
+
+        const showHb = mode === 'all' || mode === 'hb-wave' || mode === 'hb-walk';
+        const showFf = mode === 'all' || mode === 'ff-wave';
+        const showPm = mode === 'all' || mode === 'pm-wave';
+
+        actorEls.hyunbin.style.display = showHb ? '' : 'none';
+        actorEls.firefighter.style.display = showFf ? '' : 'none';
+        actorEls.paramedic.style.display = showPm ? '' : 'none';
+
+        if (mode === 'hb-walk') {
+          hbIsWalking = true;
+          hbX = 50;
+          hbDir = 1;
+          actorEls.hyunbin.style.width = '36%';
+          actorEls.hyunbin.style.height = '94%';
+          actorEls.hyunbin.style.left = '50%';
+          document.getElementById('speechHyunbin').textContent = "Let's walk to the fire truck!";
+        } else if (mode === 'hb-wave') {
+          hbIsWalking = false;
+          actorEls.hyunbin.style.width = '36%';
+          actorEls.hyunbin.style.height = '94%';
+          actorEls.hyunbin.style.left = '50%';
+          document.getElementById('canvasHyunbin').style.transform = '';
+          document.getElementById('speechHyunbin').textContent = 'Hello! I am Hyunbin!';
+        } else if (mode === 'ff-wave') {
+          actorEls.firefighter.style.width = '38%';
+          actorEls.firefighter.style.height = '96%';
+          actorEls.firefighter.style.left = '50%';
+        } else if (mode === 'pm-wave') {
+          actorEls.paramedic.style.width = '38%';
+          actorEls.paramedic.style.height = '96%';
+          actorEls.paramedic.style.left = '50%';
+        } else {
+          // All 3 together in front of Siheung Fire Station!
+          hbX = 22;
+          hbDir = 1;
+          actorEls.hyunbin.style.width = '25%';
+          actorEls.hyunbin.style.height = '72%';
+          actorEls.hyunbin.style.left = `${hbX}%`;
+          actorEls.firefighter.style.width = '29%';
+          actorEls.firefighter.style.height = '84%';
+          actorEls.firefighter.style.left = '54%';
+          actorEls.paramedic.style.width = '29%';
+          actorEls.paramedic.style.height = '84%';
+          actorEls.paramedic.style.left = '80%';
+          document.getElementById('speechHyunbin').textContent = hbIsWalking ? "Let's go! 119!" : 'Hello! 119!';
+        }
+
+        ensurePlayAll();
+      }
+
+      function setBg(bg) {
+        document.querySelectorAll('[data-bg]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.bg === bg);
+        });
+        document.getElementById('bgStation').classList.toggle('visible', bg === 'station');
+        document.getElementById('bgInside').classList.toggle('visible', bg === 'inside');
+        document.getElementById('bgStudio').classList.toggle('visible', bg === 'studio');
+      }
+
+      function toggleHyunbinMotion() {
+        hbIsWalking = !hbIsWalking;
+        if (mode === 'hb-wave' && hbIsWalking) setMode('hb-walk');
+        else if (mode === 'hb-walk' && !hbIsWalking) setMode('hb-wave');
+        else {
+          document.getElementById('speechHyunbin').textContent = hbIsWalking ? "Let's go! 119!" : 'Hello! 119!';
+          if (!hbIsWalking) {
+            document.getElementById('canvasHyunbin').style.transform = '';
+          }
+        }
+      }
+
+      function toggleRaw() {
+        rawMode = !rawMode;
+        const btn = document.getElementById('btnRawToggle');
+        btn.classList.toggle('active', rawMode);
+        btn.textContent = rawMode ? '🟩 원본 크로마키 비교 ON' : '🟩 원본 크로마키 비교 OFF';
+        document.getElementById('statusPill').textContent = rawMode
+          ? '🟩 AI가 생성한 원본 크로마키 영상 (제거 전)'
+          : '✨ AI 모션 루프 재생 중 (실시간 투명 크로마키)';
+      }
+
+      function updateSpeed(val) {
+        const rate = parseFloat(val);
+        Object.values(videos).forEach((v) => {
+          v.playbackRate = rate;
+        });
+      }
+
+      function speakDemo() {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const line =
+          mode === 'pm-wave'
+            ? 'Hi! I am a 119 paramedic. Stay safe!'
+            : mode === 'ff-wave'
+              ? 'Hello kids! Welcome to our fire station!'
+              : hbIsWalking
+                ? 'Let us walk to the red fire truck!'
+                : 'Hello! I am Hyunbin! Look at the fire station!';
+        const u = new SpeechSynthesisUtterance(line);
+        u.lang = 'en-US';
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      }
+
+      // Main 60fps loop
+      let lastTs = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        const thr = parseFloat(document.getElementById('keyRange').value);
+
+        // Animate Hyunbin horizontal walking when in walking mode!
+        if ((mode === 'all' && hbIsWalking) || mode === 'hb-walk') {
+          const minX = mode === 'all' ? 14 : 20;
+          const maxX = mode === 'all' ? 36 : 80;
+          const spd = mode === 'all' ? 9.5 : 15;
+          hbX += hbDir * spd * dt;
+          if (hbX >= maxX) {
+            hbX = maxX;
+            hbDir = -1;
+          } else if (hbX <= minX) {
+            hbX = minX;
+            hbDir = 1;
+          }
+          actorEls.hyunbin.style.left = `${hbX.toFixed(2)}%`;
+          document.getElementById('canvasHyunbin').style.transform = hbDir === -1 ? 'scaleX(-1)' : '';
+        }
+
+        if (actorEls.hyunbin.style.display !== 'none') {
+          renderers.hyunbin(hbIsWalking ? videos.hbWalk : videos.hbWave, thr, rawMode);
+        }
+        if (actorEls.firefighter.style.display !== 'none') {
+          renderers.firefighter(videos.ffWave, thr, rawMode);
+        }
+        if (actorEls.paramedic.style.display !== 'none') {
+          renderers.paramedic(videos.pmWave, thr, rawMode);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      setMode('all');
+      setBg('station');
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>

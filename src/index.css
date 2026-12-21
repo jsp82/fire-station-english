@@ -453,9 +453,11 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5vw;
+  gap: 0.65vw;
   pointer-events: none;
-  padding: 0 6px;
+  padding: 0 4px;
+  container-type: size;
+  overflow: hidden;
 }
 
 .wc-sign-119 {
@@ -463,8 +465,13 @@ button {
   color: #fef08a;
   font-family: 'Fredoka', sans-serif;
   font-weight: 700;
-  font-size: clamp(0.55rem, 1.05vw, 0.98rem);
-  padding: 1px 6px;
+  font-size: clamp(0.68rem, min(64cqh, 8.8cqw), 1.65rem);
+  line-height: 1;
+  padding: 2px 7px;
+  height: 82%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 5px;
   border: 1.5px solid #8c1d18;
   flex-shrink: 0;
@@ -472,10 +479,11 @@ button {
 
 .wc-sign-text {
   font-family: 'Jua', sans-serif;
-  font-size: clamp(0.68rem, 1.55vw, 1.48rem);
-  color: #3a2318;
-  letter-spacing: 0.04em;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  font-size: clamp(0.84rem, min(78cqh, 11.2cqw), 2.15rem);
+  line-height: 1;
+  color: #2f1b10;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
   white-space: nowrap;
 }
 
@@ -631,32 +639,45 @@ button {
 /* Subtle Tappable Fire Station Lobby Door */
 .wc-lobby-hotspot {
   position: absolute;
-  z-index: 9;
+  z-index: 10;
   padding: 0;
   border: none;
   background: transparent;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding-top: 6px;
+  cursor: pointer;
 }
 
 .wc-lobby-chip {
-  background: rgba(255, 253, 248, 0.9);
-  border: 2px solid #10b981;
-  border-radius: 999px;
-  width: clamp(24px, 2.8vw, 32px);
-  height: clamp(24px, 2.8vw, 32px);
+  background: rgba(255, 253, 248, 0.94);
+  border: 2px solid #059669;
+  border-radius: 12px;
+  padding: 3px 8px;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: clamp(0.85rem, 1.3vw, 1.1rem);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
   transition: transform 0.15s ease;
 }
 
+.wc-lobby-chip strong {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(0.54rem, 0.85vw, 0.78rem);
+  color: #065f46;
+}
+
+.wc-lobby-chip small {
+  font-family: 'Jua', sans-serif;
+  font-size: clamp(0.46rem, 0.7vw, 0.64rem);
+  color: #047857;
+}
+
 .wc-lobby-hotspot:hover .wc-lobby-chip {
-  transform: scale(1.12);
+  transform: scale(1.08);
 }
 
 /* ==================== MINIMAL FLOATING STAGE CONTROLS ==================== */
@@ -719,7 +740,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  max-width: 260px;
+  max-width: 340px;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(6px);
   border: 2.5px solid #f59e0b;
@@ -1034,21 +1055,22 @@ button {
   justify-content: center;
 }
 
-/* ==================== GHIBLI WATERCOLOR BOY SPRITE ==================== */
+/* ==================== GHIBLI WATERCOLOR BOY AI MOTION ACTOR ==================== */
 .boy-positioner {
   position: absolute;
-  transform: translate(-50%, -92%);
+  transform: translate(-50%, -90%);
   z-index: 15;
-  transition:
-    left 1s cubic-bezier(0.35, 0.1, 0.25, 1),
-    top 1s cubic-bezier(0.35, 0.1, 0.25, 1);
+  transition-property: left, top;
+  transition-duration: 1600ms;
+  transition-timing-function: cubic-bezier(0.32, 0.08, 0.32, 1);
   pointer-events: none;
 }
 
 .boy-root {
   position: relative;
-  width: clamp(64px, 8.8vw, 96px);
-  height: clamp(122px, 16.5vw, 180px);
+  /* Exact 9:16 aspect ratio matching 720x1280 AI motion video (ZERO horizontal squeezing!) */
+  width: clamp(114px, 15.5vw, 182px);
+  height: clamp(202px, 27.5vw, 324px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1059,10 +1081,10 @@ button {
 
 .boy-ground-shadow {
   position: absolute;
-  bottom: 16px;
+  bottom: 13%;
   left: 50%;
   transform: translateX(-50%);
-  width: 70%;
+  width: 48%;
   height: 12px;
   background: radial-gradient(
     ellipse at center,
@@ -1074,7 +1096,7 @@ button {
 
 .boy-flip-wrapper {
   width: 100%;
-  height: 90%;
+  height: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1825,15 +1847,17 @@ button {
 }
 
 .stage-emerged-vehicle.cat-firetruck {
-  width: 44%;
-  left: 41%;
+  width: 39%;
+  left: 38%;
   bottom: 4%;
+  cursor: pointer;
 }
 
 .stage-emerged-vehicle.cat-ambulance {
-  width: 31%;
+  width: 30%;
   left: 55%;
-  bottom: 5%;
+  bottom: 4.5%;
+  cursor: pointer;
 }
 
 @keyframes vehicleRollOut {
@@ -1893,8 +1917,10 @@ button {
 }
 .cat-firetruck .ev-siren-red { top: 0%; left: 65%; background: radial-gradient(circle, rgba(239, 68, 68, 0.95) 0%, transparent 70%); animation: flashRed 0.44s infinite; }
 .cat-firetruck .ev-siren-blue { top: 0%; left: 77%; background: radial-gradient(circle, rgba(59, 130, 246, 0.95) 0%, transparent 70%); animation: flashBlue 0.44s infinite; }
-.cat-ambulance .ev-siren-red { top: -2%; left: 32%; background: radial-gradient(circle, rgba(239, 68, 68, 0.95) 0%, transparent 70%); animation: flashRed 0.44s infinite; }
-.cat-ambulance .ev-siren-blue { top: -2%; left: 48%; background: radial-gradient(circle, rgba(16, 185, 129, 0.95) 0%, transparent 70%); animation: flashBlue 0.44s infinite; }
+.type-amb119 .ev-siren-red { top: 0%; left: 42%; background: radial-gradient(circle, rgba(239, 68, 68, 0.96) 0%, transparent 70%); animation: flashRed 0.44s infinite; }
+.type-amb119 .ev-siren-blue { top: 2%; left: 60%; background: radial-gradient(circle, rgba(244, 63, 94, 0.92) 0%, transparent 70%); animation: flashBlue 0.44s infinite; }
+.type-hospital .ev-siren-red { top: 2%; left: 36%; background: radial-gradient(circle, rgba(16, 185, 129, 0.95) 0%, transparent 70%); animation: flashRed 0.48s infinite; }
+.type-hospital .ev-siren-blue { top: 2%; left: 54%; background: radial-gradient(circle, rgba(52, 211, 153, 0.92) 0%, transparent 70%); animation: flashBlue 0.48s infinite; }
 
 .ev-name-pill {
   position: absolute;
@@ -1920,57 +1946,291 @@ button {
   color: #9f1239;
 }
 
-/* ==================== INSIDE STATION: FIREFIGHTER & PARAMEDIC ==================== */
+/* ==================== INSIDE STATION: FIREFIGHTER & AI MOTION 119 PARAMEDIC ==================== */
+.station-firefighter-hotspot {
+  position: absolute;
+  left: 24%;
+  top: 22%;
+  width: 19%;
+  height: 68%;
+  z-index: 12;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+}
+
 .station-paramedic-pos {
   position: absolute;
-  left: 49%;
-  top: 90%;
-  transform: translate(-50%, -95%);
+  left: 52%;
+  top: 85%;
+  transform: translate(-50%, -94%);
   z-index: 14;
   display: flex;
   flex-direction: column;
   align-items: center;
-  pointer-events: none;
+}
+
+.paramedic-motion-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
 }
 
 .paramedic-root {
   position: relative;
-  width: clamp(118px, 18vw, 192px);
-  height: clamp(205px, 31vw, 325px);
+  width: clamp(138px, 21vw, 232px);
+  height: clamp(244px, 37vw, 410px);
 }
 
 .pm-ground-shadow {
   position: absolute;
-  bottom: 4px;
+  bottom: 9%;
   left: 50%;
   transform: translateX(-50%);
-  width: 68%;
+  width: 52%;
   height: 15px;
   border-radius: 999px;
   background: radial-gradient(ellipse at center, rgba(66, 46, 28, 0.34) 0%, transparent 75%);
+  z-index: 1;
 }
 
-.pm-svg {
+.pm-chroma-actor {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 5px 8px rgba(58, 38, 22, 0.2));
 }
 
-.pm-waving .pm-arm-wave {
-  animation: pmWave 0.42s ease-in-out infinite;
-}
-@keyframes pmWave {
-  0%, 100% { transform: rotate(-10deg); }
-  50% { transform: rotate(12deg); }
+/* ==================== COURTYARD CAMERA ZOOM + TOUCH GROUND + AI MOTION BOY ==================== */
+.courtyard-camera {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
 }
 
-.pm-mouth-talk {
-  transform-origin: 89px 78px;
-  animation: pmChatter 0.24s ease-in-out infinite;
+.courtyard-ground-tap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  z-index: 9;
+  cursor: pointer;
 }
-@keyframes pmChatter {
-  0%, 100% { transform: scaleY(0.55); }
-  50% { transform: scaleY(1.18); }
+
+.chroma-actor-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.chroma-hidden-video {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0.001;
+  pointer-events: none;
+}
+
+.chroma-fallback-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.chroma-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  filter: drop-shadow(0 5px 8px rgba(48, 30, 14, 0.24));
+}
+
+.chroma-canvas.ready {
+  opacity: 1;
+}
+
+.boy-motion-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom center;
+}
+
+.boy-root .boy-ground-shadow {
+  bottom: 13%;
+  width: 48%;
+}
+
+.boy-root .boy-name-chip {
+  margin-top: -28px;
+  position: relative;
+  z-index: 6;
+}
+
+.boy-chroma-actor {
+  width: 100%;
+  height: 100%;
+}
+
+.boy-pose-jumping .boy-motion-stage {
+  animation: boyJump 0.6s ease-in-out infinite;
+}
+
+.boy-pose-touching .boy-motion-stage {
+  animation: boyTouchLean 0.55s ease-in-out infinite;
+}
+
+/* ==================== VEHICLE INTERIOR TOUCH + VOICE SOUND CONTROLS ==================== */
+.interior-controls-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 26;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.92);
+  border: 2.5px solid rgba(217, 185, 144, 0.95);
+  box-shadow: 0 10px 26px rgba(45, 26, 10, 0.24);
+  backdrop-filter: blur(8px);
+  max-width: 96%;
+  overflow-x: auto;
+}
+
+.ic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-family: 'Jua', sans-serif;
+  font-size: clamp(0.76rem, 1.3vw, 0.94rem);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+}
+
+.ic-btn:hover {
+  transform: translateY(-2px);
+}
+
+.ic-btn:active,
+.ic-btn.is-active {
+  transform: scale(0.96);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.7), 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.ic-red { background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%); border-color: #b91c1c; }
+.ic-amber { background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); border-color: #b45309; }
+.ic-blue { background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); border-color: #1d4ed8; }
+.ic-emerald { background: linear-gradient(180deg, #10b981 0%, #059669 100%); border-color: #047857; }
+.ic-rose { background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%); border-color: #be123c; }
+.ic-slate { background: linear-gradient(180deg, #64748b 0%, #475569 100%); border-color: #334155; }
+
+/* Hospital Ambulance Green Siren Overlay */
+.siren-overlay.siren-green-mode .siren-red {
+  background: radial-gradient(circle at 22% 18%, rgba(16, 185, 129, 0.52), transparent 54%);
+}
+.siren-overlay.siren-green-mode .siren-blue {
+  background: radial-gradient(circle at 78% 18%, rgba(52, 211, 153, 0.48), transparent 54%);
+}
+
+/* PA Announcement Overlay */
+.announce-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 13%;
+}
+
+.announce-wave-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(254, 243, 199, 0.96);
+  border: 3px solid #f59e0b;
+  color: #92400e;
+  font-family: 'Fredoka', 'Jua', sans-serif;
+  font-size: clamp(0.84rem, 1.45vw, 1.08rem);
+  box-shadow: 0 10px 24px rgba(180, 83, 9, 0.28);
+  animation: announcePulse 0.65s ease-in-out infinite;
+}
+
+@keyframes announcePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* Driving Cabin Vibration & Speed Streaks */
+.bg-driving-shake {
+  animation: cabinDriveShake 0.16s ease-in-out infinite;
+}
+
+@keyframes cabinDriveShake {
+  0%, 100% { transform: translate(0, 0) scale(1.02); }
+  25% { transform: translate(-1.5px, 1.5px) scale(1.02); }
+  50% { transform: translate(1.5px, -1px) scale(1.02); }
+  75% { transform: translate(-1px, -1.5px) scale(1.02); }
+}
+
+.driving-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.speed-streak {
+  position: absolute;
+  height: 4px;
+  width: 24%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: streakZip 0.45s linear infinite;
+}
+.speed-streak.s1 { top: 24%; left: 10%; animation-delay: 0s; }
+.speed-streak.s2 { top: 38%; left: 55%; animation-delay: 0.16s; }
+.speed-streak.s3 { top: 30%; left: 32%; animation-delay: 0.3s; }
+
+@keyframes streakZip {
+  0% { transform: translateX(120%); opacity: 0; }
+  35% { opacity: 0.9; }
+  100% { transform: translateX(-160%); opacity: 0; }
+}
+
+.burst-drive {
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1d4ed8;
 }
 
 .station-role-tag {
@@ -1986,36 +2246,35 @@ button {
 }
 
 .ff-role-tag {
-  position: absolute;
-  left: 31%;
-  top: 20%;
-  transform: translateX(-50%);
+  position: relative;
   z-index: 16;
   border-color: #ea580c;
   color: #9a3412;
 }
 
 .pm-role-tag {
-  margin-bottom: -4px;
-  border-color: #10b981;
-  color: #065f46;
+  margin-bottom: -24px;
+  position: relative;
+  z-index: 16;
+  border-color: #dc2626;
+  color: #991b1b;
 }
 
 /* Paramedic Speech Pill Color */
 .compact-speech-pill.speaker-paramedic {
-  border-color: #10b981;
-  background: rgba(236, 253, 245, 0.96);
+  border-color: #dc2626;
+  background: rgba(255, 247, 247, 0.96);
 }
 .compact-speech-pill.speaker-paramedic .pill-speaker-tag {
-  background: #d1fae5;
-  color: #065f46;
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 /* ==================== 4 DISTINCT VEHICLE INTERIOR HUD BADGES ==================== */
 .interior-hud-badge {
   position: absolute;
-  bottom: 14px;
-  left: 14px;
+  top: 56px;
+  left: 12px;
   z-index: 20;
   background: rgba(255, 253, 248, 0.94);
   border: 2.5px solid #dc2626;

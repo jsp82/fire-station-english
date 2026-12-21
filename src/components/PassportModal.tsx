@@ -53,14 +53,14 @@ export const PassportModal: React.FC<PassportModalProps> = ({
           <div>
             <h3>
               {mode === 'passport'
-                ? `🏅 ${character.nameKo}의 119 스탬프북`
-                : '🗣️ Fun English Commands'}
+                ? `🏅 ${character.nameEn}'s 119 Stamps (${character.nameKo} 스탬프북)`
+                : '🗣️ Fun English Commands (영어 명령어)'}
             </h3>
             {showKoreanHint && (
               <p className="modal-sub">
                 {mode === 'passport'
-                  ? '영어로 말해서 우리나라 5개 소방서 스탬프를 모두 모아보세요!'
-                  : `${character.nameKo} 캐릭터와 소방관님이 알아들을 수 있는 영어 문장들이에요!`}
+                  ? 'Collect all 119 explorer stamps! (영어로 말해서 스탬프를 모아보세요!)'
+                  : `English phrases ${character.nameEn} understands! (캐릭터가 알아듣는 영어 표현)`}
               </p>
             )}
           </div>
@@ -86,7 +86,7 @@ export const PassportModal: React.FC<PassportModalProps> = ({
                   >
                     <div className="badge-circle">{badge.emoji}</div>
                     <strong>{badge.titleEn}</strong>
-                    {showKoreanHint && <small>{badge.titleKo}</small>}
+                    {showKoreanHint && <small>({badge.titleKo})</small>}
                     <p>{badge.descriptionEn}</p>
                   </div>
                 );
@@ -95,18 +95,18 @@ export const PassportModal: React.FC<PassportModalProps> = ({
 
             {speechLog.length > 0 && (
               <div className="speech-history-box">
-                <h4>Recent English Adventure Log</h4>
+                <h4>Recent English Log (영어 대화 기록)</h4>
                 <ul>
                   {speechLog.slice(0, 6).map((entry) => (
                     <li key={entry.id} className={`log-${entry.speaker}`}>
                       <span className="log-who">
                         {entry.speaker === 'kid'
-                          ? '🎤 You'
+                          ? '🎤 You (나)'
                           : entry.speaker === 'firefighter'
-                            ? '🧑‍🚒 소방관'
+                            ? '🚒 Firefighter (소방관)'
                             : entry.speaker === 'paramedic'
-                              ? '🩺 구급대원'
-                              : `👦 ${character.nameKo}`}
+                              ? '🩺 Paramedic (구급대원)'
+                              : `👦 ${character.nameEn} (${character.nameKo})`}
                       </span>
                       <span>{entry.text}</span>
                     </li>

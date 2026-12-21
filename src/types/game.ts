@@ -116,6 +116,7 @@ export type ActionId =
   | 'turn_on_siren'
   | 'honk_horn'
   | 'drive_truck'
+  | 'announce_pa'
   | 'use_radio'
   | 'spray_water'
   | 'climb_ladder'
@@ -154,6 +155,8 @@ export interface StationConfig {
   badgeEmoji: string;
   themeColor: string;
   courtyardImage: string;
+  cameraZoom?: number;
+  cameraOriginY?: number;
   signboard: BoxRect;
   lobbyRect: BoxRect;
   boyStartX: number;
@@ -186,6 +189,8 @@ export interface ActiveEffect {
     | 'sparkle'
     | 'heartbeat'
     | 'radio'
+    | 'announce'
+    | 'driving'
     | 'ladder'
     | 'firstaid'
     | 'highfive';

@@ -8,7 +8,7 @@ interface CharacterSelectScreenProps {
 
 /**
  * Screen 1 (Tablet & Smartphone First):
- * Ultra-simple, big tappable character selection screen for 장현빈 & 장태빈.
+ * English-primary with Korean helper subtitles for Hyunbin (장현빈) & Taebin (장태빈).
  */
 export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
   onSelectCharacter,
@@ -19,27 +19,28 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
         <div className="hero-banner-watercolor">
           <img
             src="/assets/station-siheung.jpg"
-            alt="119 소방서 영어 탐험"
+            alt="119 Fire Station English Adventure"
             draggable={false}
           />
           <div className="hero-banner-overlay">
             <span className="hero-crest">119</span>
             <div>
-              <h1>소방서 영어 탐험</h1>
-              <p>Fire Station English Adventure</p>
+              <h1>Fire Station English Adventure</h1>
+              <p>(119 소방서 영어 탐험)</p>
             </div>
           </div>
         </div>
 
         <div className="select-body">
           <h2 className="select-prompt">
-            누구와 함께 출발할까요?
-            <span>Who is exploring today?</span>
+            Who is exploring today?
+            <span>(누구와 함께 출발할까요?)</span>
           </h2>
 
           <div className="twin-choice-grid">
             {CHARACTER_ORDER.map((cid) => {
               const c = CHARACTERS[cid];
+              const shirtEn = cid === 'hyunbin' ? 'Sky Blue' : 'Mint Green';
               return (
                 <button
                   key={cid}
@@ -54,16 +55,18 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                   >
                     <img
                       src={c.spriteSrc}
-                      alt={c.nameKo}
+                      alt={`${c.nameEn} (${c.nameKo})`}
                       draggable={false}
                     />
                   </div>
-                  <strong className="twin-name">{c.nameKo}</strong>
+                  <strong className="twin-name">
+                    {c.nameEn} ({c.nameKo})
+                  </strong>
                   <span
                     className="twin-shirt-pill"
                     style={{ backgroundColor: c.shirtColor }}
                   >
-                    {c.shirtLabelKo}
+                    {shirtEn} ({c.shirtLabelKo})
                   </span>
                 </button>
               );
