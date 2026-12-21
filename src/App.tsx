@@ -50,7 +50,6 @@ function makeClosedShutters(stationId: StationId): Record<string, ShutterState> 
 }
 
 export function App() {
-  // Simple 3-screen flow: character -> station -> play
   const [screen, setScreen] = useState<AppScreen>('character');
   const [characterId, setCharacterId] = useState<CharacterId>('hyunbin');
   const [stationId, setStationId] = useState<StationId>('siheung');
@@ -61,6 +60,7 @@ export function App() {
     () => makeClosedShutters('siheung')
   );
   const [activeBayId, setActiveBayId] = useState<string | null>(null);
+  const [emergedBayId, setEmergedBayId] = useState<string | null>(null);
 
   const [boyX, setBoyX] = useState(STATIONS.siheung.boyStartX);
   const [boyY, setBoyY] = useState(STATIONS.siheung.boyGroundY);
@@ -70,24 +70,24 @@ export function App() {
 
   const [isTalking, setIsTalking] = useState(false);
   const [firefighterTalking, setFirefighterTalking] = useState(false);
-  const [speechSpeaker, setSpeechSpeaker] = useState<'boy' | 'firefighter'>('boy');
+  const [paramedicTalking, setParamedicTalking] = useState(false);
+  const [paramedicWaving, setParamedicWaving] = useState(false);
+  const [speechSpeaker, setSpeechSpeaker] = useState<
+    'boy' | 'firefighter' | 'paramedic'
+  >('boy');
   const [speechBubble, setSpeechBubble] = useState('Let us explore!');
   const [kidHeardText, setKidHeardText] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
 
   const [activeEffect, setActiveEffect] = useState<ActiveEffect | null>(null);
-
-  // Subtle helper popovers (kept tucked away so screen stays ultra-clean!)
   const [showHintsOpen, setShowHintsOpen] = useState(false);
   const [showSettingsOpen, setShowSettingsOpen] = useState(false);
   const [typedInput, setTypedInput] = useState('');
 
-  // Settings
   const [slowSpeech, setSlowSpeech] = useState(false);
   const [sfxEnabled, setSfxEnabled] = useState(true);
 
-  // Progress & Modals
   const [visitedStations, setVisitedStations] = useState<StationId[]>([]);
   const [earnedBadges, setEarnedBadges] = useState<string[]>([]);
   const [badgeToast, setBadgeToast] = useState<string | null>(null);
@@ -99,6 +99,7 @@ export function App() {
   const micSupported = useMemo(() => isSpeechRecognitionSupported(), []);
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const poseTimerRef = useRef<number | null>(null);
+  const pmWaveTimerRef = useRef<number | null>(null);
   const effectTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const shutterTimersRef = useRef<number[]>([]);
@@ -117,6 +118,7 @@ export function App() {
     zone,
     boyX,
     activeBayId,
+    emergedBayId,
     shutterStates,
     slowSpeech,
     sfxEnabled,
@@ -128,6 +130,7 @@ export function App() {
     zone,
     boyX,
     activeBayId,
+    emergedBayId,
     shutterStates,
     slowSpeech,
     sfxEnabled,
@@ -158,7 +161,7 @@ export function App() {
   );
 
   const addLog = useCallback(
-    (speaker: 'kid' | 'boy' | 'firefighter', text: string) => {
+    (speaker: 'kid' | 'boy' | 'firefighter' | 'paramedic', text: string) => {
       const now = new Date();
       const timestamp = now.toLocaleTimeString([], {
         hour: '2-digit',
@@ -194,6 +197,7 @@ export function App() {
       setSpeechBubble(shortBubble);
       addLog('boy', spokenEnglish);
       setFirefighterTalking(false);
+      setParamedicTalking(false);
       speakEnglish(spokenEnglish, {
         slow: stateRef.current.slowSpeech,
         pitch: 1.15,
@@ -210,11 +214,35 @@ export function App() {
       setSpeechBubble(shortBubble);
       addLog('firefighter', spokenEnglish);
       setIsTalking(false);
+      setParamedicTalking(false);
       speakEnglish(spokenEnglish, {
         slow: stateRef.current.slowSpeech,
         pitch: 0.9,
         onStart: () => setFirefighterTalking(true),
         onEnd: () => setFirefighterTalking(false),
+      });
+    },
+    [addLog]
+  );
+
+  const paramedicSpeak = useCallback(
+    (shortBubble: string, spokenEnglish: string) => {
+      setSpeechSpeaker('paramedic');
+      setSpeechBubble(shortBubble);
+      addLog('paramedic', spokenEnglish);
+      setIsTalking(false);
+      setFirefighterTalking(false);
+      setParamedicWaving(true);
+      if (pmWaveTimerRef.current) window.clearTimeout(pmWaveTimerRef.current);
+      pmWaveTimerRef.current = window.setTimeout(
+        () => setParamedicWaving(false),
+        2400
+      );
+      speakEnglish(spokenEnglish, {
+        slow: stateRef.current.slowSpeech,
+        pitch: 1.24,
+        onStart: () => setParamedicTalking(true),
+        onEnd: () => setParamedicTalking(false),
       });
     },
     [addLog]
@@ -243,15 +271,24 @@ export function App() {
   );
 
   /**
-   * Opens a bay's rolling shutter smoothly over 3 FULL SECONDS
-   * when the boy approaches it, revealing the painted fire truck / ambulance!
+   * 3-Stage Choreography:
+   * 1) Boy walks to shutter -> 2) Waves & 3-second shutter rolls up ->
+   * 3) Boy steps safely aside & FULL-BODY vehicle drives cleanly out onto courtyard!
    */
-  const triggerShutterOpening = useCallback(
+  const triggerShutterAndDriveOut = useCallback(
     (bay: GarageBayConfig, stationForBay: StationId) => {
       const currentState = stateRef.current.shutterStates[bay.id] ?? 'closed';
       const vInfo = getVehicleInfo(bay);
+      const targetSt = STATIONS[stationForBay];
+      const safeWatchX = bay.category === 'firetruck' ? 78 : 22;
 
+      // If shutter is already open, ensure full-body vehicle is out & announce
       if (currentState === 'open') {
+        setEmergedBayId(bay.id);
+        setBoyFacing(bay.category === 'firetruck' ? 'left' : 'right');
+        setBoyX(safeWatchX);
+        setBoyY(targetSt.boyGroundY);
+        triggerTemporaryPose('waving', 1800, 'idle');
         boySpeak(
           `${vInfo.nameKo}!`,
           `Look! The ${vInfo.nameEn} is right here! ${vInfo.shortDescEn}`
@@ -261,29 +298,44 @@ export function App() {
 
       if (currentState === 'opening') return;
 
+      // Step 2: Arrived at bay -> start 3-second rolling shutter up!
       const startTimer = window.setTimeout(() => {
         if (stateRef.current.stationId !== stationForBay) return;
+        setEmergedBayId(null);
         setShutterStates((prev) => ({ ...prev, [bay.id]: 'opening' }));
+        setBoyPose('waving');
         playSfx('shutter', stateRef.current.sfxEnabled);
         boySpeak(
           'Shutter opening!',
           'Ooh! Look! The shutter is rolling up! What is inside?'
         );
 
+        // Boy steps safely aside just before the full-body vehicle rolls out
+        const stepAsideTimer = window.setTimeout(() => {
+          if (stateRef.current.stationId !== stationForBay) return;
+          setBoyFacing(safeWatchX < stateRef.current.boyX ? 'left' : 'right');
+          setBoyX(safeWatchX);
+          setBoyY(targetSt.boyGroundY);
+          triggerTemporaryPose('walking', 850, 'waving');
+        }, SHUTTER_OPEN_DURATION_MS - 650);
+
+        // Step 3: After 3 seconds, FULL-BODY fire truck / ambulance drives out onto courtyard!
         const finishTimer = window.setTimeout(() => {
           if (stateRef.current.stationId !== stationForBay) return;
           setShutterStates((prev) => ({ ...prev, [bay.id]: 'open' }));
-          playSfx('chime', stateRef.current.sfxEnabled);
+          setEmergedBayId(bay.id);
+          setBoyFacing(bay.category === 'firetruck' ? 'left' : 'right');
+          triggerTemporaryPose('waving', 2400, 'idle');
+          playSfx('horn', stateRef.current.sfxEnabled);
           unlockBadge('shutter');
-          triggerTemporaryPose('jumping', 1200, 'idle');
           boySpeak(
             `Wow! ${vInfo.nameKo}!`,
-            `Ta-da! It is a ${vInfo.nameEn}! ${vInfo.shortDescEn}`
+            `Ta-da! Here comes the ${vInfo.nameEn}! ${vInfo.shortDescEn}`
           );
         }, SHUTTER_OPEN_DURATION_MS);
 
-        shutterTimersRef.current.push(finishTimer);
-      }, 500);
+        shutterTimersRef.current.push(stepAsideTimer, finishTimer);
+      }, 950);
 
       shutterTimersRef.current.push(startTimer);
     },
@@ -299,7 +351,8 @@ export function App() {
       setView('courtyard');
       setZone('center');
       setActiveBayId(null);
-      setShutterStates(makeClosedShutters(targetId)); // Start with ALL shutters CLOSED
+      setEmergedBayId(null);
+      setShutterStates(makeClosedShutters(targetId));
       setBoyX(target.boyStartX);
       setBoyY(target.boyGroundY);
       setBoyFacing('right');
@@ -307,7 +360,7 @@ export function App() {
       setActiveEffect(null);
       setShowHintsOpen(false);
       setShowSettingsOpen(false);
-      triggerTemporaryPose('waving', 1500, 'idle');
+      triggerTemporaryPose('waving', 1700, 'idle');
 
       playSfx('bell', stateRef.current.sfxEnabled);
 
@@ -324,36 +377,36 @@ export function App() {
     [boySpeak, clearShutterTimers, triggerTemporaryPose, unlockBadge]
   );
 
-  // Screen 1 -> Screen 2 (pick character, then pick fire station!)
-  const handlePickCharacterOnCover = useCallback(
-    (cid: CharacterId) => {
-      setCharacterId(cid);
-      playSfx('chime', stateRef.current.sfxEnabled);
-      const chosen = CHARACTERS[cid];
-      speakEnglish(`Hi! I am ${chosen.nameEn}! Choose a fire station!`, {
-        slow: stateRef.current.slowSpeech,
-        pitch: 1.15,
-      });
-      setScreen('station');
-    },
-    []
-  );
+  const handlePickCharacterOnCover = useCallback((cid: CharacterId) => {
+    setCharacterId(cid);
+    playSfx('chime', stateRef.current.sfxEnabled);
+    const chosen = CHARACTERS[cid];
+    speakEnglish(`Hi! I am ${chosen.nameEn}! Choose a fire station!`, {
+      slow: stateRef.current.slowSpeech,
+      pitch: 1.15,
+    });
+    setScreen('station');
+  }, []);
 
   const walkBoyToBay = useCallback(
     (bay: GarageBayConfig, targetStationId: StationId) => {
+      clearShutterTimers();
       const targetStation = STATIONS[targetStationId];
       const currentX = stateRef.current.boyX;
       setBoyFacing(bay.xCenterPercent < currentX ? 'left' : 'right');
       setView('courtyard');
       setZone(bay.category);
       setActiveBayId(bay.id);
+      if (stateRef.current.emergedBayId && stateRef.current.emergedBayId !== bay.id) {
+        setEmergedBayId(null);
+      }
       setBoyX(bay.xCenterPercent);
-      setBoyY(targetStation.boyGroundY - 3);
+      setBoyY(targetStation.boyGroundY - 2);
       playSfx('walk', stateRef.current.sfxEnabled);
-      triggerTemporaryPose('walking', 950, 'idle');
-      triggerShutterOpening(bay, targetStationId);
+      triggerTemporaryPose('walking', 950, 'waving');
+      triggerShutterAndDriveOut(bay, targetStationId);
     },
-    [triggerShutterOpening, triggerTemporaryPose]
+    [clearShutterTimers, triggerShutterAndDriveOut, triggerTemporaryPose]
   );
 
   const handleSelectFireTruckType = useCallback(
@@ -439,23 +492,17 @@ export function App() {
           enterStationPlay('incheon');
           return;
 
-        case 'select_pump_truck':
-          handleSelectFireTruckType('pump');
-          return;
         case 'select_ladder_truck':
           handleSelectFireTruckType('ladder');
           return;
-        case 'select_tanker_truck':
-          handleSelectFireTruckType('tanker');
+        case 'select_hose_truck':
+          handleSelectFireTruckType('hose');
           return;
-        case 'select_standard_ambulance':
-          handleSelectAmbulanceType('standard');
+        case 'select_119_ambulance':
+          handleSelectAmbulanceType('amb119');
           return;
-        case 'select_special_ambulance':
-          handleSelectAmbulanceType('special');
-          return;
-        case 'select_rapid_ambulance':
-          handleSelectAmbulanceType('rapid');
+        case 'select_hospital_ambulance':
+          handleSelectAmbulanceType('hospital');
           return;
 
         case 'go_bay_1':
@@ -483,37 +530,30 @@ export function App() {
 
         case 'close_shutter': {
           clearShutterTimers();
+          setEmergedBayId(null);
           setShutterStates(makeClosedShutters(curStationId));
           playSfx('shutter', sfxOn);
           boySpeak('Shutters closing!', 'All garage shutters are closing smoothly!');
           return;
         }
 
-        case 'go_firetruck': {
+        case 'go_firetruck':
           walkBoyToBay(pickBayByCategory('firetruck'), curStationId);
           return;
-        }
 
-        case 'go_ambulance': {
+        case 'go_ambulance':
           walkBoyToBay(pickBayByCategory('ambulance'), curStationId);
           return;
-        }
 
         case 'go_hose':
-          setView('courtyard');
-          setZone('hose');
-          setActiveBayId(null);
-          setBoyX(12);
-          setBoyY(curStation.boyGroundY);
-          playSfx('walk', sfxOn);
-          triggerTemporaryPose('walking', 950, 'idle');
-          boySpeak('Fire hose!', 'Say spray water to try the hose!');
+          handleSelectFireTruckType('hose');
           return;
 
         case 'go_center':
           setView('courtyard');
           setZone('center');
           setActiveBayId(null);
+          setEmergedBayId(null);
           setBoyX(curStation.boyStartX);
           setBoyY(curStation.boyGroundY);
           playSfx('walk', sfxOn);
@@ -538,7 +578,7 @@ export function App() {
           if (nearbyBay) {
             setActiveBayId(nearbyBay.id);
             setZone(nearbyBay.category);
-            triggerShutterOpening(nearbyBay, curStationId);
+            triggerShutterAndDriveOut(nearbyBay, curStationId);
           } else {
             boySpeak(
               action === 'walk_left' ? 'Walking left!' : 'Walking right!',
@@ -550,26 +590,45 @@ export function App() {
           return;
         }
 
+        // Inside Fire Station: Firefighter + Paramedic!
         case 'enter_station':
+          clearShutterTimers();
           playSfx('door', sfxOn);
           setView('inside-station');
           setZone('building');
           setBoyFacing('left');
           setBoyPose('waving');
+          setParamedicWaving(true);
+          if (pmWaveTimerRef.current) window.clearTimeout(pmWaveTimerRef.current);
+          pmWaveTimerRef.current = window.setTimeout(
+            () => setParamedicWaving(false),
+            2400
+          );
           setActiveEffect(null);
           unlockBadge('firefighter');
           firefighterSpeak(
             `Welcome, ${curChar.nameEn}!`,
-            `Hello ${curChar.nameEn}! Welcome inside ${curStation.nameEn}! I am a 119 firefighter. Nice to meet you!`
+            `Hello ${curChar.nameEn}! Welcome inside ${curStation.nameEn}! Meet me, the firefighter, and our kind 119 paramedic!`
           );
           return;
 
         case 'meet_firefighter':
           playSfx('chime', sfxOn);
           triggerTemporaryPose('waving', 1700, 'idle');
+          unlockBadge('firefighter');
           firefighterSpeak(
-            'Hi! Nice to meet you!',
-            `Hi ${curChar.nameEn}! You speak awesome English! Want to do a high five?`
+            'Hi! I am a firefighter!',
+            `Hi ${curChar.nameEn}! I drive the big red fire truck and put out fires! Say hello to our paramedic too!`
+          );
+          return;
+
+        case 'meet_paramedic':
+          playSfx('chime', sfxOn);
+          triggerTemporaryPose('waving', 1700, 'idle');
+          unlockBadge('paramedic');
+          paramedicSpeak(
+            'Hi! I am a paramedic!',
+            `Hello ${curChar.nameEn}! I am a 119 paramedic! I ride the ambulance and help people feel safe and healthy!`
           );
           return;
 
@@ -579,16 +638,16 @@ export function App() {
           triggerEffect({ type: 'highfive', label: 'HIGH FIVE!' }, 2300);
           firefighterSpeak(
             'High five! Awesome!',
-            `Slap! High five, ${curChar.nameEn}! You are a brave junior firefighter!`
+            `Slap! High five, ${curChar.nameEn}! You are a brave junior hero!`
           );
           return;
 
         case 'thank_firefighter':
           playSfx('chime', sfxOn);
           triggerTemporaryPose('waving', 1700, 'idle');
-          firefighterSpeak(
-            'You are welcome!',
-            `Thank you, ${curChar.nameEn}! Come visit our fire station anytime!`
+          paramedicSpeak(
+            'Thank you! Stay safe!',
+            `Thank you, ${curChar.nameEn}! Both of us are happy you visited!`
           );
           return;
 
@@ -600,13 +659,11 @@ export function App() {
           const vInfo = getVehicleInfo(bay);
           setView('courtyard');
           setActiveBayId(bay.id);
-          setBoyX(bay.xCenterPercent);
-          setBoyY(curStation.boyGroundY - 3);
+          setEmergedBayId(bay.id);
           setShutterStates((prev) => ({ ...prev, [bay.id]: 'open' }));
           playSfx('chime', sfxOn);
           triggerTemporaryPose('touching', 1700, 'idle');
-          triggerEffect({ type: 'sparkle', label: 'SHINY TRUCK!' }, 2200);
-          unlockBadge('toucher');
+          triggerEffect({ type: 'sparkle', label: vInfo.nameKo }, 2200);
           boySpeak('So shiny and big!', `Pat, pat! The ${vInfo.nameEn} is smooth and strong!`);
           return;
         }
@@ -615,16 +672,7 @@ export function App() {
           playSfx('chime', sfxOn);
           triggerTemporaryPose('touching', 1700, 'idle');
           triggerEffect({ type: 'sparkle', label: 'TALL LADDER!' }, 2200);
-          unlockBadge('toucher');
           boySpeak('Super tall ladder!', 'Look at this giant silver ladder! It reaches high buildings!');
-          return;
-
-        case 'check_water_tank':
-          playSfx('pop', sfxOn);
-          triggerTemporaryPose('touching', 1700, 'idle');
-          triggerEffect({ type: 'sparkle', label: 'FULL OF WATER!' }, 2200);
-          unlockBadge('toucher');
-          boySpeak('Full of cool water!', 'Knock, knock! The big water tank is full of fresh water!');
           return;
 
         case 'touch_ambulance': {
@@ -635,14 +683,12 @@ export function App() {
           const vInfo = getVehicleInfo(bay);
           setView('courtyard');
           setActiveBayId(bay.id);
-          setBoyX(bay.xCenterPercent);
-          setBoyY(curStation.boyGroundY - 3);
+          setEmergedBayId(bay.id);
           setShutterStates((prev) => ({ ...prev, [bay.id]: 'open' }));
           playSfx('chime', sfxOn);
           triggerTemporaryPose('touching', 1700, 'idle');
-          triggerEffect({ type: 'sparkle', label: '119 AMBULANCE!' }, 2200);
-          unlockBadge('toucher');
-          boySpeak('Clean 119 ambulance!', `Pat, pat! This ${vInfo.nameEn} helps people stay safe!`);
+          triggerEffect({ type: 'sparkle', label: vInfo.nameKo }, 2200);
+          boySpeak(`${vInfo.nameKo}!`, `Pat, pat! This ${vInfo.nameEn} helps people stay safe!`);
           return;
         }
 
@@ -650,10 +696,10 @@ export function App() {
           playSfx('pop', sfxOn);
           triggerTemporaryPose('touching', 1700, 'idle');
           triggerEffect({ type: 'sparkle', label: 'STRONG HOSE!' }, 2200);
-          unlockBadge('toucher');
-          boySpeak('Strong fire hose!', 'The yellow fire hose is strong! Say spray water!');
+          boySpeak('Strong fire hose!', 'The coiled fire hose is strong! Say spray water!');
           return;
 
+        // Enter either Ladder Fire Truck Interior OR Hose Fire Truck Interior!
         case 'enter_firetruck': {
           const bay =
             curActiveBay?.category === 'firetruck'
@@ -663,19 +709,22 @@ export function App() {
           setActiveBayId(bay.id);
           setShutterStates((prev) => ({ ...prev, [bay.id]: 'open' }));
           playSfx('door', sfxOn);
-          setView('inside-firetruck');
+          setView(vInfo.interiorView);
           setZone('firetruck');
           setWearingHelmet(true);
           setBoyFacing('right');
           setBoyPose('riding');
           unlockBadge('driver');
           boySpeak(
-            'Inside the truck!',
-            `Yay! I am sitting inside the ${vInfo.nameEn}! Want to turn on the siren or honk the horn?`
+            `Inside ${vInfo.nameKo}!`,
+            bay.vehicleType === 'ladder'
+              ? 'Yay! I am inside the Ladder Fire Truck! Say raise the ladder or turn on the siren!'
+              : 'Yay! I am inside the Hose Fire Truck! Say spray water or turn on the siren!'
           );
           return;
         }
 
+        // Enter either 119 Ambulance Interior OR Hospital Ambulance Interior!
         case 'enter_ambulance': {
           const bay =
             curActiveBay?.category === 'ambulance'
@@ -685,14 +734,16 @@ export function App() {
           setActiveBayId(bay.id);
           setShutterStates((prev) => ({ ...prev, [bay.id]: 'open' }));
           playSfx('door', sfxOn);
-          setView('inside-ambulance');
+          setView(vInfo.interiorView);
           setZone('ambulance');
           setBoyFacing('left');
           setBoyPose('idle');
           unlockBadge('medic');
           boySpeak(
-            'Inside ambulance!',
-            `Welcome inside the ${vInfo.nameEn}! Look at the first aid kit and the heart monitor!`
+            `Inside ${vInfo.nameKo}!`,
+            bay.vehicleType === 'hospital'
+              ? 'Welcome inside the green Hospital Ambulance! Look at the clean hospital bed and heart monitor!'
+              : 'Welcome inside the red 119 Ambulance! Look at the 119 first aid kit and stethoscope!'
           );
           return;
         }
@@ -705,6 +756,20 @@ export function App() {
           setBoyPose('idle');
           setActiveEffect(null);
           boySpeak('Back outside!', 'Hop! I am back outside in front of the fire station!');
+          return;
+
+        case 'raise_ladder':
+          playSfx('ladder', sfxOn);
+          triggerEffect({ type: 'sparkle', label: 'LADDER UP HIGH!' }, 2500);
+          boySpeak('Ladder going up!', 'Whirr! The tall silver ladder is going way up into the sky!');
+          return;
+
+        case 'check_hospital_bed':
+          playSfx('chime', sfxOn);
+          triggerTemporaryPose('touching', 1900, 'idle');
+          triggerEffect({ type: 'sparkle', label: 'COZY HOSPITAL BED!' }, 2400);
+          unlockBadge('medic');
+          boySpeak('Soft hospital bed!', 'This soft blue hospital bed keeps patients cozy and safe on the way to the hospital!');
           return;
 
         case 'turn_on_siren':
@@ -734,15 +799,12 @@ export function App() {
           return;
 
         case 'spray_water':
-          if (stateRef.current.view !== 'courtyard' && stateRef.current.view !== 'inside-firetruck') {
-            setView('courtyard');
-          }
           setWearingHelmet(true);
           playSfx('water', sfxOn);
           triggerTemporaryPose('spraying', 2500, 'idle');
           triggerEffect({ type: 'water' }, 2500);
           unlockBadge('water');
-          boySpeak('Whoosh! Splash!', 'Whoosh! Splash! Great job spraying cool water!');
+          boySpeak('Whoosh! Splash!', 'Whoosh! Splash! Great job spraying water from the fire hose!');
           return;
 
         case 'climb_ladder':
@@ -755,23 +817,14 @@ export function App() {
           return;
 
         case 'touch_first_aid':
-          if (stateRef.current.view !== 'inside-ambulance') {
-            setView('inside-ambulance');
-            setZone('ambulance');
-          }
           playSfx('chime', sfxOn);
           triggerTemporaryPose('touching', 1900, 'idle');
           triggerEffect({ type: 'firstaid', label: 'FIRST AID KIT!' }, 2400);
-          unlockBadge('toucher');
           unlockBadge('medic');
-          boySpeak('Bandages & care!', 'Look at the red first aid kit! Clean bandages help people!');
+          boySpeak('Bandages & care!', 'Look at the first aid kit! Clean bandages help people feel better!');
           return;
 
         case 'listen_heart':
-          if (stateRef.current.view !== 'inside-ambulance') {
-            setView('inside-ambulance');
-            setZone('ambulance');
-          }
           playSfx('heartbeat', sfxOn);
           triggerTemporaryPose('listening', 2500, 'idle');
           triggerEffect({ type: 'heartbeat' }, 2500);
@@ -809,7 +862,7 @@ export function App() {
         case 'say_hello':
           playSfx('chime', sfxOn);
           triggerTemporaryPose('waving', 1700, 'idle');
-          boySpeak('Hello, 119!', 'Hello, firefighter friends! Thank you for keeping us safe!');
+          boySpeak('Hello, 119!', 'Hello, firefighter and paramedic friends!');
           return;
       }
     },
@@ -820,8 +873,9 @@ export function App() {
       firefighterSpeak,
       handleSelectAmbulanceType,
       handleSelectFireTruckType,
+      paramedicSpeak,
       triggerEffect,
-      triggerShutterOpening,
+      triggerShutterAndDriveOut,
       triggerTemporaryPose,
       unlockBadge,
       walkBoyToBay,
@@ -891,6 +945,7 @@ export function App() {
     stopSpeaking();
     setIsTalking(false);
     setFirefighterTalking(false);
+    setParamedicTalking(false);
 
     const recognizer = createEnglishRecognizer();
     if (!recognizer) return;
@@ -944,7 +999,6 @@ export function App() {
     }
   }, [boySpeak, handleEnglishInput, isListening, micSupported]);
 
-  // Spacebar shortcut on desktop
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (screen !== 'play' || activeModal) return;
@@ -967,6 +1021,7 @@ export function App() {
       recognitionRef.current?.abort();
       clearShutterTimers();
       if (poseTimerRef.current) window.clearTimeout(poseTimerRef.current);
+      if (pmWaveTimerRef.current) window.clearTimeout(pmWaveTimerRef.current);
       if (effectTimerRef.current) window.clearTimeout(effectTimerRef.current);
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     };
@@ -987,9 +1042,22 @@ export function App() {
     [boySpeak]
   );
 
+  const handleEmergedVehicleTap = useCallback(
+    (bay: GarageBayConfig) => {
+      playSfx('pop', stateRef.current.sfxEnabled);
+      const vInfo = getVehicleInfo(bay);
+      const prompt =
+        bay.category === 'firetruck'
+          ? `Get in the ${vInfo.nameEn.toLowerCase()}!`
+          : `Go inside the ${vInfo.nameEn.toLowerCase()}!`;
+      boySpeak(`Say: "${prompt}"`, `Want to go inside? Say: "${prompt}"`);
+    },
+    [boySpeak]
+  );
+
   const handleLobbyTap = useCallback(() => {
     playSfx('pop', stateRef.current.sfxEnabled);
-    boySpeak('Say: "Go inside!"', 'Say: "Go inside the fire station!"');
+    boySpeak('Say: "Go inside!"', 'Meet the firefighter and paramedic! Say: "Go inside the fire station!"');
   }, [boySpeak]);
 
   const handleListenExample = useCallback((phrase: string) => {
@@ -1011,12 +1079,10 @@ export function App() {
     handleEnglishInput(cleaned);
   };
 
-  // ==================== SCREEN 1: CHARACTER SELECT (장현빈 / 장태빈) ====================
   if (screen === 'character') {
     return <CharacterSelectScreen onSelectCharacter={handlePickCharacterOnCover} />;
   }
 
-  // ==================== SCREEN 2: 5 FIRE STATIONS SELECT ====================
   if (screen === 'station') {
     return (
       <StationSelectScreen
@@ -1031,18 +1097,17 @@ export function App() {
     );
   }
 
-  // ==================== SCREEN 3: SIMPLE PLAY STAGE + VOICE BUTTON ONLY ====================
   return (
     <div className="play-screen-shell">
       {badgeToast && <div className="badge-toast">{badgeToast}</div>}
 
-      {/* Full-Focus Storybook Fire Station Stage */}
       <main className="play-stage-container">
         <SceneStage
           station={station}
           character={character}
           view={view}
           shutterStates={shutterStates}
+          emergedBayId={emergedBayId}
           activeBay={activeBay}
           boyX={boyX}
           boyY={boyY}
@@ -1051,6 +1116,8 @@ export function App() {
           wearingHelmet={wearingHelmet}
           isTalking={isTalking}
           firefighterTalking={firefighterTalking}
+          paramedicTalking={paramedicTalking}
+          paramedicWaving={paramedicWaving}
           speechSpeaker={speechSpeaker}
           speechBubble={speechBubble}
           kidHeardText={kidHeardText}
@@ -1072,9 +1139,9 @@ export function App() {
           }}
           onBayTap={handleBayTap}
           onLobbyTap={handleLobbyTap}
+          onEmergedVehicleTap={handleEmergedVehicleTap}
         />
 
-        {/* Floating 3-Example Hint Popover (Only when child taps 💡) */}
         {showHintsOpen && (
           <div className="floating-hints-popover" role="dialog" aria-label="3가지 영어 말하기 예시">
             <div className="popover-head">
@@ -1110,7 +1177,6 @@ export function App() {
           </div>
         )}
 
-        {/* Floating Parent/Settings Popover (Only when tapping ⚙️) */}
         {showSettingsOpen && (
           <div className="floating-settings-popover" role="dialog" aria-label="설정">
             <div className="popover-head">
@@ -1174,7 +1240,6 @@ export function App() {
               </button>
             </div>
 
-            {/* Discreet keyboard fallback for mic-less testing */}
             <form className="settings-type-form" onSubmit={handleTypedSubmit}>
               <Keyboard size={15} />
               <input
@@ -1192,7 +1257,7 @@ export function App() {
         )}
       </main>
 
-      {/* Bottom Dock: ONLY the Big Joyful Voice Microphone Button! (Req #2) */}
+      {/* Bottom Dock: ONLY the Big Voice Microphone Button */}
       <footer className="voice-only-footer">
         <button
           type="button"

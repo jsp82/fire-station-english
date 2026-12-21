@@ -11,9 +11,9 @@ interface BoyCharacterProps {
 }
 
 /**
- * Hand-painted Studio Ghibli gouache watercolor boy sprite (장현빈 / 장태빈)
- * Seamlessly matches the watercolor fire station illustrations with
- * warm shadows, lively animations, optional 119 helmet, and hose/stethoscope props.
+ * Articulated 5-layer Studio Ghibli gouache watercolor boy rig (장현빈 / 장태빈)
+ * Features genuine alternating leg strides while walking, real shoulder-pivoted
+ * hand waving, optional 119 helmet, water hose nozzle, and stethoscope!
  */
 export const BoyCharacter: React.FC<BoyCharacterProps> = ({
   character,
@@ -26,8 +26,8 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
   const isRiding = pose === 'riding';
   const isSpraying = pose === 'spraying';
   const isListening = pose === 'listening';
+  const p = character.rigPrefix;
 
-  // The base painted sprite faces slightly right; flip when walking/facing left
   const flipX = facing === 'left' ? -1 : 1;
 
   return (
@@ -38,7 +38,6 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
       }}
       aria-label={`${character.nameKo} (${character.nameEn})`}
     >
-      {/* Warm painterly ground shadow */}
       {!isRiding && <div className="boy-ground-shadow" />}
 
       <div
@@ -47,15 +46,48 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
           transform: `scaleX(${flipX})`,
         }}
       >
-        <div className="boy-sprite-frame">
+        <div className={`boy-rig-stage ${isRiding ? 'riding-crop' : ''}`}>
+          {/* Articulated 5-Layer Ghibli Watercolor Rig */}
           <img
-            src={character.spriteSrc}
+            src={`/assets/rig/${p}-leg-left.png`}
+            alt=""
+            className="rig-layer rig-leg-left"
+            draggable={false}
+          />
+          <img
+            src={`/assets/rig/${p}-leg-right.png`}
+            alt=""
+            className="rig-layer rig-leg-right"
+            draggable={false}
+          />
+          <img
+            src={`/assets/rig/${p}-arm-left.png`}
+            alt=""
+            className="rig-layer rig-arm-left"
+            draggable={false}
+          />
+          <img
+            src={`/assets/rig/${p}-arm-wave.png`}
+            alt=""
+            className="rig-layer rig-arm-wave"
+            draggable={false}
+          />
+          <img
+            src={`/assets/rig/${p}-body.png`}
             alt={character.nameKo}
-            className={`boy-sprite-img ${isRiding ? 'riding-crop' : ''}`}
+            className="rig-layer rig-body"
             draggable={false}
           />
 
-          {/* Painterly Watercolor-Styled 119 Red Helmet Overlay */}
+          {/* Cute Walking Dust Puff & Waving Sparkle */}
+          {!isRiding && <div className="boy-dust-puff" aria-hidden="true" />}
+          {pose === 'waving' && (
+            <div className="boy-wave-sparkle" aria-hidden="true">
+              ✨
+            </div>
+          )}
+
+          {/* Painterly 119 Red Helmet Overlay */}
           {wearingHelmet && (
             <svg
               viewBox="0 0 120 70"
@@ -141,7 +173,6 @@ export const BoyCharacter: React.FC<BoyCharacterProps> = ({
         </div>
       </div>
 
-      {/* Cute subtle Korean name tag under shoes */}
       {!isRiding && (
         <div
           className="boy-name-chip"

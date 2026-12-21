@@ -11,12 +11,14 @@ import {
 } from '../types/game';
 import { getVehicleInfo } from '../data/stations';
 import { BoyCharacter } from './BoyCharacter';
+import { ParamedicCharacter } from './ParamedicCharacter';
 
 interface SceneStageProps {
   station: StationConfig;
   character: CharacterProfile;
   view: SceneView;
   shutterStates: Record<string, ShutterState>;
+  emergedBayId: string | null;
   activeBay: GarageBayConfig | null;
   boyX: number;
   boyY: number;
@@ -25,7 +27,9 @@ interface SceneStageProps {
   wearingHelmet: boolean;
   isTalking: boolean;
   firefighterTalking: boolean;
-  speechSpeaker: 'boy' | 'firefighter';
+  paramedicTalking: boolean;
+  paramedicWaving: boolean;
+  speechSpeaker: 'boy' | 'firefighter' | 'paramedic';
   speechBubble: string;
   kidHeardText: string;
   isListening: boolean;
@@ -36,6 +40,7 @@ interface SceneStageProps {
   onOpenSettings: () => void;
   onBayTap: (bay: GarageBayConfig) => void;
   onLobbyTap: () => void;
+  onEmergedVehicleTap: (bay: GarageBayConfig) => void;
 }
 
 export const SceneStage: React.FC<SceneStageProps> = ({
@@ -43,6 +48,7 @@ export const SceneStage: React.FC<SceneStageProps> = ({
   character,
   view,
   shutterStates,
+  emergedBayId,
   activeBay,
   boyX,
   boyY,
@@ -51,6 +57,8 @@ export const SceneStage: React.FC<SceneStageProps> = ({
   wearingHelmet,
   isTalking,
   firefighterTalking,
+  paramedicTalking,
+  paramedicWaving,
   speechSpeaker,
   speechBubble,
   kidHeardText,
@@ -62,15 +70,31 @@ export const SceneStage: React.FC<SceneStageProps> = ({
   onOpenSettings,
   onBayTap,
   onLobbyTap,
+  onEmergedVehicleTap,
 }) => {
+  // 4 distinct vehicle interiors + firefighter/paramedic station interior + 5 watercolor stations!
   const bgImage =
     view === 'inside-station'
       ? '/assets/inside-station.jpg'
-      : view === 'inside-firetruck'
-        ? '/assets/inside-firetruck.jpg'
-        : view === 'inside-ambulance'
-          ? '/assets/inside-ambulance.jpg'
-          : station.courtyardImage;
+      : view === 'inside-ladder-truck'
+        ? '/assets/inside-ladder-truck.jpg'
+        : view === 'inside-hose-truck'
+          ? '/assets/inside-firetruck.jpg'
+          : view === 'inside-119-ambulance'
+            ? '/assets/inside-ambulance.jpg'
+            : view === 'inside-hospital-ambulance'
+              ? '/assets/inside-hospital-ambulance.jpg'
+              : station.courtyardImage;
+
+  const isInsideTruck =
+    view === 'inside-ladder-truck' || view === 'inside-hose-truck';
+  const isInsideAmb =
+    view === 'inside-119-ambulance' || view === 'inside-hospital-ambulance';
+
+  const emergedBay = emergedBayId
+    ? station.bays.find((b) => b.id === emergedBayId) ?? null
+    : null;
+  const emergedInfo = emergedBay ? getVehicleInfo(emergedBay) : null;
 
   const isSirenOn = activeEffect?.type === 'siren';
   const isSprayingWater = activeEffect?.type === 'water';
@@ -84,43 +108,46 @@ export const SceneStage: React.FC<SceneStageProps> = ({
     activeEffect?.type === 'radio' ||
     isHighFive;
 
-  // Boy position tailored per watercolor scene
-  const renderX =
-    view === 'inside-firetruck'
-      ? 24
-      : view === 'inside-ambulance'
-        ? 49
-        : view === 'inside-station'
-          ? 62
-          : isLadderHigh
-            ? activeBay?.xCenterPercent ?? 21
-            : boyX;
+  const renderX = isInsideTruck
+    ? 23
+    : isInsideAmb
+      ? 49
+      : view === 'inside-station'
+        ? 69
+        : isLadderHigh
+          ? activeBay?.xCenterPercent ?? 21
+          : boyX;
 
-  const renderY =
-    view === 'inside-firetruck'
-      ? 92
-      : view === 'inside-ambulance'
-        ? 89
-        : view === 'inside-station'
-          ? 90
-          : isLadderHigh
-            ? 50
-            : boyY;
+  const renderY = isInsideTruck
+    ? 92
+    : isInsideAmb
+      ? 89
+      : view === 'inside-station'
+        ? 91
+        : isLadderHigh
+          ? 50
+          : boyY;
 
-  const boyScale =
-    view === 'inside-firetruck'
-      ? 1.25
-      : view === 'inside-ambulance'
-        ? 1.18
-        : view === 'inside-station'
-          ? 1.2
-          : isLadderHigh
-            ? 0.72
-            : 0.88;
+  const boyScale = isInsideTruck
+    ? 1.24
+    : isInsideAmb
+      ? 1.18
+      : view === 'inside-station'
+        ? 1.16
+        : isLadderHigh
+          ? 0.72
+          : 0.88;
+
+  const speakerLabel =
+    speechSpeaker === 'firefighter'
+      ? '🧑‍🚒 소방관'
+      : speechSpeaker === 'paramedic'
+        ? '🩺 구급대원'
+        : `👦 ${character.nameKo}`;
 
   return (
     <div className={`scene-stage ${isSirenOn ? 'stage-siren-active' : ''}`}>
-      {/* 100% Cohesive Studio Ghibli Watercolor Artwork */}
+      {/* 100% Cohesive Studio Ghibli Watercolor Background */}
       <img
         key={bgImage}
         src={bgImage}
@@ -129,10 +156,9 @@ export const SceneStage: React.FC<SceneStageProps> = ({
         draggable={false}
       />
 
-      {/* Courtyard: Crisp Signboard + Precision-Aligned 3-Second Rolling Shutters + Lobby Door */}
+      {/* ==================== COURTYARD: SIGNBOARD + 3s SHUTTERS + FULL-BODY EMERGING VEHICLE ==================== */}
       {view === 'courtyard' && (
         <>
-          {/* Station Name Signboard Mounted Inside Painted Blank Signboard */}
           <div
             className="wc-signboard"
             style={{
@@ -146,11 +172,11 @@ export const SceneStage: React.FC<SceneStageProps> = ({
             <span className="wc-sign-text">{station.nameKo}</span>
           </div>
 
-          {/* Translucent Frosted Rolling Shutters Over Each Painted Garage Bay */}
           {station.bays.map((bay) => {
             const state: ShutterState = shutterStates[bay.id] ?? 'closed';
             const isOpening = state === 'opening';
             const isOpen = state === 'open';
+            const isEmptied = emergedBayId === bay.id;
             const vInfo = getVehicleInfo(bay);
 
             return (
@@ -167,27 +193,30 @@ export const SceneStage: React.FC<SceneStageProps> = ({
                 onClick={() => onBayTap(bay)}
                 aria-label={`${bay.codeKo} ${vInfo.nameKo}`}
               >
-                {/* Flashing beacon while opening */}
                 {isOpening && (
                   <div className="wc-opening-pill">⬆️ Opening...</div>
                 )}
 
-                {/* Vehicle badge after shutter reveals the painted truck/ambulance */}
-                {isOpen && (
+                {isOpen && !isEmptied && (
                   <div className={`wc-vehicle-badge cat-${bay.category}`}>
                     <span>{vInfo.emoji}</span>
                     <strong>{vInfo.nameKo}</strong>
                   </div>
                 )}
 
-                {/* Clipped Shutter Opening Viewport */}
                 <div className="wc-shutter-viewport">
-                  {/* Soft warm emergency glow inside bay when opening/open */}
+                  {/* Darkened lit empty garage once full-body vehicle pulls out! */}
+                  {isEmptied && (
+                    <div className="wc-empty-garage">
+                      <div className="wc-garage-lamp" />
+                    </div>
+                  )}
+
                   {(isOpening || isOpen) && (
                     <div className="wc-bay-light-glow" />
                   )}
 
-                  {/* Frosted Watercolor Rolling Shutter (3.0s smooth glide up!) */}
+                  {/* 3-Second Translucent Frosted Watercolor Shutter */}
                   <div className={`wc-rolling-shutter shutter-${state}`}>
                     <div className="wc-slat" />
                     <div className="wc-slat" />
@@ -206,7 +235,32 @@ export const SceneStage: React.FC<SceneStageProps> = ({
             );
           })}
 
-          {/* Subtle Tappable Fire Station Lobby Door */}
+          {/* FULL-BODY EMERGED VEHICLE ON SUNLIT COURTYARD (Zero Clipping!) */}
+          {emergedBay && emergedInfo && (
+            <button
+              key={emergedBay.id}
+              type="button"
+              className={`stage-emerged-vehicle cat-${emergedBay.category} type-${emergedBay.vehicleType}`}
+              onClick={() => onEmergedVehicleTap(emergedBay)}
+              aria-label={`${emergedInfo.nameKo} 타보기`}
+            >
+              <div className="ev-ground-shadow" />
+              <div className="ev-headlight-beam" />
+              <img
+                src={emergedInfo.spriteSrc}
+                alt={emergedInfo.nameKo}
+                className="ev-sprite-img"
+                draggable={false}
+              />
+              <div className="ev-siren-red" />
+              <div className="ev-siren-blue" />
+              <span className="ev-name-pill">
+                {emergedInfo.emoji} {emergedInfo.nameKo}
+              </span>
+            </button>
+          )}
+
+          {/* Fire Station Lobby Door */}
           <button
             type="button"
             className="wc-lobby-hotspot"
@@ -217,11 +271,51 @@ export const SceneStage: React.FC<SceneStageProps> = ({
               height: `${station.lobbyRect.height}%`,
             }}
             onClick={onLobbyTap}
-            aria-label="소방관 만나기"
+            aria-label="소방관과 구급대원 만나기"
           >
             <span className="wc-lobby-chip">🧑‍🚒</span>
           </button>
         </>
+      )}
+
+      {/* ==================== INSIDE FIRE STATION: FIREFIGHTER + PARAMEDIC (Req #3) ==================== */}
+      {view === 'inside-station' && (
+        <>
+          <div className="station-role-tag ff-role-tag">
+            🧑‍🚒 소방관 · Firefighter
+          </div>
+          <div className="station-paramedic-pos">
+            <div className="station-role-tag pm-role-tag">
+              🩺 구급대원 · Paramedic
+            </div>
+            <ParamedicCharacter
+              isTalking={paramedicTalking}
+              isWaving={paramedicWaving}
+            />
+          </div>
+        </>
+      )}
+
+      {/* ==================== 4 DISTINCT VEHICLE INTERIORS (Req #2) ==================== */}
+      {view === 'inside-ladder-truck' && (
+        <div className="interior-hud-badge hud-ladder">
+          ⬆️ 사다리 소방차 실내 · Ladder Control
+        </div>
+      )}
+      {view === 'inside-hose-truck' && (
+        <div className="interior-hud-badge hud-hose">
+          🚒 소방호스 소방차 실내 · Water Pump
+        </div>
+      )}
+      {view === 'inside-119-ambulance' && (
+        <div className="interior-hud-badge hud-amb119">
+          🚑 119 앰뷸런스 실내 · 119 First Aid
+        </div>
+      )}
+      {view === 'inside-hospital-ambulance' && (
+        <div className="interior-hud-badge hud-hospital">
+          🏥 병원용 앰뷸런스 실내 · Hospital Care
+        </div>
       )}
 
       {/* Minimal Floating Top-Left Back Button */}
@@ -234,19 +328,17 @@ export const SceneStage: React.FC<SceneStageProps> = ({
         <span>소방서</span>
       </button>
 
-      {/* Minimal Floating Top-Right Controls: Short Speech Pill + Hint + Settings */}
+      {/* Minimal Floating Top-Right Controls */}
       <div className="stage-top-right">
         {speechBubble && (
           <div
-            className={`compact-speech-pill ${
-              speechSpeaker === 'firefighter' ? 'speaker-ff' : ''
-            } ${isTalking || firefighterTalking ? 'is-speaking' : ''}`}
+            className={`compact-speech-pill speaker-${speechSpeaker} ${
+              isTalking || firefighterTalking || paramedicTalking
+                ? 'is-speaking'
+                : ''
+            }`}
           >
-            <span className="pill-speaker-tag">
-              {speechSpeaker === 'firefighter'
-                ? '🧑‍🚒 119'
-                : `👦 ${character.nameKo}`}
-            </span>
+            <span className="pill-speaker-tag">{speakerLabel}</span>
             <strong className="pill-short-text">{speechBubble}</strong>
           </div>
         )}
@@ -272,7 +364,7 @@ export const SceneStage: React.FC<SceneStageProps> = ({
         </button>
       </div>
 
-      {/* Emergency Siren Flashing Lights Overlay */}
+      {/* Special Effects Overlays */}
       {isSirenOn && (
         <div className="siren-overlay" aria-hidden="true">
           <div className="siren-glow siren-red" />
@@ -322,7 +414,7 @@ export const SceneStage: React.FC<SceneStageProps> = ({
         </div>
       )}
 
-      {/* Twin Boy Character (장현빈 or 장태빈) */}
+      {/* Articulated Twin Boy Character (장현빈 or 장태빈) */}
       <div
         className="boy-positioner"
         style={{
@@ -332,7 +424,7 @@ export const SceneStage: React.FC<SceneStageProps> = ({
       >
         <BoyCharacter
           character={character}
-          pose={view === 'inside-firetruck' ? 'riding' : boyPose}
+          pose={isInsideTruck ? 'riding' : boyPose}
           facing={view === 'inside-station' ? 'left' : boyFacing}
           wearingHelmet={wearingHelmet}
           isTalking={isTalking}

@@ -103,8 +103,10 @@ export const PassportModal: React.FC<PassportModalProps> = ({
                         {entry.speaker === 'kid'
                           ? '🎤 You'
                           : entry.speaker === 'firefighter'
-                            ? '🧑‍🚒 119'
-                            : `👦 ${character.nameKo}`}
+                            ? '🧑‍🚒 소방관'
+                            : entry.speaker === 'paramedic'
+                              ? '🩺 구급대원'
+                              : `👦 ${character.nameKo}`}
                       </span>
                       <span>{entry.text}</span>
                     </li>

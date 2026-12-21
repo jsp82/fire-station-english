@@ -9,6 +9,7 @@ export interface CharacterProfile {
   shirtLabelKo: string;
   shirtColor: string;
   spriteSrc: string;
+  rigPrefix: string;
 }
 
 export type StationId =
@@ -18,8 +19,9 @@ export type StationId =
   | 'daegu'
   | 'incheon';
 
-export type FireTruckType = 'pump' | 'ladder' | 'tanker';
-export type AmbulanceType = 'standard' | 'special' | 'rapid';
+// 2 Fire Trucks + 2 Ambulances (User Req #1)
+export type FireTruckType = 'ladder' | 'hose';
+export type AmbulanceType = 'amb119' | 'hospital';
 
 export type VehicleCategory = 'firetruck' | 'ambulance';
 export type AnyVehicleType = FireTruckType | AmbulanceType;
@@ -32,6 +34,9 @@ export interface VehicleTypeInfo {
   emoji: string;
   shortDescEn: string;
   badgeColor: string;
+  spriteSrc: string;
+  interiorImage: string;
+  interiorView: SceneView;
   featuredStationId: StationId;
 }
 
@@ -57,8 +62,10 @@ export interface GarageBayConfig {
 export type SceneView =
   | 'courtyard'
   | 'inside-station'
-  | 'inside-firetruck'
-  | 'inside-ambulance';
+  | 'inside-ladder-truck'
+  | 'inside-hose-truck'
+  | 'inside-119-ambulance'
+  | 'inside-hospital-ambulance';
 
 export type CourtyardZone =
   | 'center'
@@ -103,6 +110,7 @@ export type ActionId =
   | 'enter_ambulance'
   | 'exit_vehicle'
   | 'meet_firefighter'
+  | 'meet_paramedic'
   | 'high_five'
   | 'thank_firefighter'
   | 'turn_on_siren'
@@ -111,9 +119,10 @@ export type ActionId =
   | 'use_radio'
   | 'spray_water'
   | 'climb_ladder'
-  | 'check_water_tank'
+  | 'raise_ladder'
   | 'touch_first_aid'
   | 'listen_heart'
+  | 'check_hospital_bed'
   | 'jump'
   | 'say_hello'
   | 'wear_helmet'
@@ -122,12 +131,10 @@ export type ActionId =
   | 'switch_songdo'
   | 'switch_daegu'
   | 'switch_incheon'
-  | 'select_pump_truck'
   | 'select_ladder_truck'
-  | 'select_tanker_truck'
-  | 'select_standard_ambulance'
-  | 'select_special_ambulance'
-  | 'select_rapid_ambulance';
+  | 'select_hose_truck'
+  | 'select_119_ambulance'
+  | 'select_hospital_ambulance';
 
 export interface SuggestedAction {
   id: ActionId;
@@ -166,7 +173,7 @@ export interface BadgeItem {
 
 export interface SpeechLogEntry {
   id: number;
-  speaker: 'kid' | 'boy' | 'firefighter';
+  speaker: 'kid' | 'boy' | 'firefighter' | 'paramedic';
   text: string;
   timestamp: string;
 }

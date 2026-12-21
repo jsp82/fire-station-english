@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎬 119 소방서 애니메이션 미리보기 (적용 전 확인)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&family=Nunito:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #29201a;
+        --muted: #6c5b4f;
+        --warm-border: #e6cfa9;
+        --red: #dc2626;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 18px 14px 48px;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #fff8eb 0%, #fae7ca 100%);
+        color: var(--ink);
+        font-family: 'Nunito', 'Jua', sans-serif;
+      }
+
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      /* Header */
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        background: rgba(255, 253, 248, 0.96);
+        border: 3px solid var(--warm-border);
+        border-radius: 24px;
+        padding: 14px 18px;
+        box-shadow: 0 10px 26px rgba(72, 46, 18, 0.12);
+      }
+
+      .top-title h1 {
+        margin: 0;
+        font-family: 'Jua', sans-serif;
+        font-size: clamp(1.2rem, 3vw, 1.55rem);
+        color: #b91c1c;
+      }
+
+      .top-title p {
+        margin: 3px 0 0;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      .top-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .char-toggle {
+        display: inline-flex;
+        gap: 5px;
+        background: #faf3e5;
+        border: 2px solid var(--warm-border);
+        border-radius: 999px;
+        padding: 4px;
+      }
+
+      .pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 2px solid transparent;
+        background: transparent;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.92rem;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .pill-btn.active {
+        background: #ffffff;
+        color: var(--ink);
+        border-color: #f59e0b;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      }
+
+      .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 999px;
+      }
+
+      .sfx-btn {
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 2px solid var(--warm-border);
+        background: #ffffff;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.88rem;
+        cursor: pointer;
+      }
+
+      /* Preview Card */
+      .card {
+        background: #fffdf8;
+        border: 3px solid var(--warm-border);
+        border-radius: 28px;
+        padding: 18px;
+        box-shadow: 0 14px 32px rgba(72, 46, 18, 0.12);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .card-head h2 {
+        margin: 0;
+        font-family: 'Jua', sans-serif;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .num-badge {
+        background: #dc2626;
+        color: #fef08a;
+        font-family: 'Fredoka', sans-serif;
+        font-size: 0.88rem;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card-desc {
+        margin: 0;
+        font-family: 'Jua', sans-serif;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .act-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        border: 2.5px solid #d9c3a3;
+        background: #ffffff;
+        color: var(--ink);
+        font-family: 'Jua', sans-serif;
+        font-size: 0.92rem;
+        cursor: pointer;
+        transition: transform 0.12s ease, background 0.12s ease;
+      }
+
+      .act-btn:hover {
+        transform: translateY(-1px);
+        background: #fef9c3;
+        border-color: #f59e0b;
+      }
+
+      .act-btn.primary {
+        background: linear-gradient(145deg, #ef4444, #dc2626);
+        color: #ffffff;
+        border-color: #991b1b;
+        box-shadow: 0 4px 0 #7f1d1d;
+      }
+
+      .act-btn.blue {
+        background: linear-gradient(145deg, #0ea5e9, #0284c7);
+        color: #ffffff;
+        border-color: #075985;
+        box-shadow: 0 4px 0 #0c4a6e;
+      }
+
+      .act-btn.active {
+        background: #fef08a;
+        border-color: #d97706;
+        color: #78350f;
+      }
+
+      /* ==================== ARTICULATED WATERCOLOR BOY RIG ==================== */
+      .boy-rig {
+        position: relative;
+        width: 110px;
+        height: 229px; /* Exact 438:913 aspect ratio */
+        transform-origin: bottom center;
+        --walk-speed: 0.56s;
+        --wave-speed: 0.42s;
+      }
+
+      .boy-rig.slow {
+        --walk-speed: 1.15s;
+        --wave-speed: 0.85s;
+      }
+
+      .boy-rig-flip {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.2s ease;
+      }
+
+      .boy-rig.facing-left .boy-rig-flip {
+        transform: scaleX(-1);
+      }
+
+      .boy-rig-shadow {
+        position: absolute;
+        bottom: 2px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 64%;
+        height: 14px;
+        background: radial-gradient(ellipse at center, rgba(66, 46, 28, 0.36) 0%, rgba(66, 46, 28, 0) 75%);
+        border-radius: 999px;
+      }
+
+      .rig-part {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+        filter: drop-shadow(0 2px 3px rgba(58, 38, 22, 0.14));
+      }
+
+      /* Exact anatomical joint pivots matching our 438x913 watercolor PNG! */
+      .part-leg-left {
+        z-index: 1;
+        transform-origin: 31% 75%;
+      }
+      .part-leg-right {
+        z-index: 2;
+        transform-origin: 51% 75%;
+      }
+      .part-arm-left {
+        z-index: 3;
+        transform-origin: 21% 45%;
+      }
+      .part-arm-wave {
+        z-index: 4;
+        transform-origin: 62% 46%;
+      }
+      .part-body {
+        z-index: 5;
+        transform-origin: 45% 65%;
+      }
+
+      /* Idle gentle breathing */
+      .boy-rig.state-idle .part-body,
+      .boy-rig.state-idle .part-arm-left,
+      .boy-rig.state-idle .part-arm-wave {
+        animation: rigBreathe 2.6s ease-in-out infinite;
+      }
+      @keyframes rigBreathe {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-2.5px); }
+      }
+
+      /* ANIMATION 1: REAL ARTICULATED WALKING CYCLE */
+      .boy-rig.state-walking .boy-rig-flip {
+        animation: walkBodyBob var(--walk-speed) ease-in-out infinite;
+      }
+      .boy-rig.state-walking .boy-rig-shadow {
+        animation: walkShadow var(--walk-speed) ease-in-out infinite;
+      }
+      .boy-rig.state-walking .part-leg-left {
+        animation: strideA var(--walk-speed) ease-in-out infinite;
+      }
+      .boy-rig.state-walking .part-leg-right {
+        animation: strideB var(--walk-speed) ease-in-out infinite;
+      }
+      .boy-rig.state-walking .part-arm-left {
+        animation: armSwingA var(--walk-speed) ease-in-out infinite;
+      }
+      .boy-rig.state-walking .part-arm-wave {
+        animation: armWalkWave var(--walk-speed) ease-in-out infinite;
+      }
+
+      @keyframes walkBodyBob {
+        0%, 50%, 100% { transform: translateY(0px); }
+        25%, 75% { transform: translateY(-7px); }
+      }
+      .boy-rig.facing-left.state-walking .boy-rig-flip {
+        animation: walkBodyBobLeft var(--walk-speed) ease-in-out infinite;
+      }
+      @keyframes walkBodyBobLeft {
+        0%, 50%, 100% { transform: scaleX(-1) translateY(0px); }
+        25%, 75% { transform: scaleX(-1) translateY(-7px); }
+      }
+
+      @keyframes walkShadow {
+        0%, 50%, 100% { transform: translateX(-50%) scaleX(1.06); opacity: 0.36; }
+        25%, 75% { transform: translateX(-50%) scaleX(0.84); opacity: 0.24; }
+      }
+
+      @keyframes strideA {
+        0%, 100% { transform: rotate(-22deg) translateY(-2px); }
+        50% { transform: rotate(20deg) translateY(1px); }
+      }
+      @keyframes strideB {
+        0%, 100% { transform: rotate(20deg) translateY(1px); }
+        50% { transform: rotate(-22deg) translateY(-2px); }
+      }
+      @keyframes armSwingA {
+        0%, 100% { transform: rotate(18deg); }
+        50% { transform: rotate(-16deg); }
+      }
+      @keyframes armWalkWave {
+        0%, 100% { transform: rotate(26deg) translateY(4px); }
+        50% { transform: rotate(42deg) translateY(6px); }
+      }
+
+      /* Cute walking dust puffs */
+      .dust-puff {
+        position: absolute;
+        bottom: 6px;
+        left: 22%;
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background: rgba(255, 250, 240, 0.85);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .boy-rig.state-walking .dust-puff {
+        animation: puffPop var(--walk-speed) ease-out infinite;
+      }
+      @keyframes puffPop {
+        0% { opacity: 0.85; transform: translate(0, 0) scale(0.5); }
+        100% { opacity: 0; transform: translate(-22px, -10px) scale(1.4); }
+      }
+
+      /* ANIMATION 2: REAL ARTICULATED HAND WAVING */
+      .boy-rig.state-waving .part-arm-wave {
+        animation: realHandWave var(--wave-speed) ease-in-out infinite;
+      }
+      .boy-rig.state-waving .part-body {
+        animation: waveBodySway calc(var(--wave-speed) * 2) ease-in-out infinite;
+      }
+
+      @keyframes realHandWave {
+        0%, 100% { transform: rotate(-16deg); }
+        50% { transform: rotate(17deg); }
+      }
+      @keyframes waveBodySway {
+        0%, 100% { transform: rotate(-2deg) translateY(0); }
+        50% { transform: rotate(2.5deg) translateY(-3px); }
+      }
+
+      .wave-sparkle {
+        position: absolute;
+        top: 16%;
+        right: -12px;
+        font-size: 1.35rem;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .boy-rig.state-waving .wave-sparkle {
+        animation: sparklePop 0.8s ease-in-out infinite;
+      }
+      @keyframes sparklePop {
+        0%, 100% { opacity: 0.25; transform: scale(0.8) translateY(4px); }
+        50% { opacity: 1; transform: scale(1.2) translateY(-6px); }
+      }
+
+      /* ==================== STAGE 1 & 2 CONTAINERS ==================== */
+      .mini-stage {
+        position: relative;
+        width: 100%;
+        height: 270px;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 3px solid #ffffff;
+        box-shadow: inset 0 0 0 2px #ead7b7;
+        background: linear-gradient(180deg, #9dd2f6 0%, #d8f0fd 58%, #dfd3c0 58%, #cfc1ab 100%);
+      }
+
+      .mini-stage-clouds {
+        position: absolute;
+        top: 18px;
+        left: 12%;
+        width: 110px;
+        height: 28px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        box-shadow: 240px 14px 0 6px rgba(255, 255, 255, 0.8), 520px -4px 0 2px rgba(255, 255, 255, 0.82);
+      }
+
+      .sidewalk-line {
+        position: absolute;
+        top: 58%;
+        inset-inline: 0;
+        height: 5px;
+        background: #b5a38d;
+      }
+
+      .walk-actor {
+        position: absolute;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        transition: left 1.4s linear;
+      }
+
+      .wave-stage {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 18px;
+        gap: 24px;
+      }
+
+      .hi-bubble {
+        position: absolute;
+        top: 26px;
+        left: calc(50% + 66px);
+        background: #ffffff;
+        border: 3px solid #f59e0b;
+        border-radius: 999px;
+        padding: 7px 16px;
+        font-family: 'Fredoka', sans-serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #b45309;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+        opacity: 0;
+        transform: scale(0.8);
+        transition: all 0.25s ease;
+      }
+
+      .hi-bubble.show {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* ==================== STAGE 3: SHUTTER + VEHICLE DRIVE-OUT ==================== */
+      .phase-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .phase-step {
+        font-family: 'Jua', sans-serif;
+        font-size: 0.84rem;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: #f5ede0;
+        color: var(--muted);
+        border: 2px solid transparent;
+      }
+
+      .phase-step.active {
+        background: #fef08a;
+        color: #854d0e;
+        border-color: #eab308;
+      }
+
+      .phase-step.done {
+        background: #dcfce7;
+        color: #166534;
+        border-color: #86efac;
+      }
+
+      .station-demo-stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 4px solid #ffffff;
+        box-shadow: 0 0 0 2.5px var(--warm-border), 0 14px 32px rgba(72, 46, 18, 0.18);
+        background: #bfe4ff;
+      }
+
+      .station-demo-bg {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        display: block;
+      }
+
+      .demo-signboard {
+        position: absolute;
+        left: 31.2%;
+        top: 28.9%;
+        width: 37.6%;
+        height: 6.3%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        pointer-events: none;
+      }
+
+      .demo-sign-119 {
+        background: #d9382e;
+        color: #fef08a;
+        font-family: 'Fredoka', sans-serif;
+        font-size: clamp(0.6rem, 1vw, 0.95rem);
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 5px;
+      }
+
+      .demo-sign-ko {
+        font-family: 'Jua', sans-serif;
+        font-size: clamp(0.72rem, 1.45vw, 1.38rem);
+        color: #3a2318;
+      }
+
+      /* Bay wrapper positioned over Siheung Bay 1..4 */
+      .demo-bay {
+        position: absolute;
+        top: 54%;
+        height: 27.6%;
+        z-index: 6;
+      }
+
+      /* Empty shaded garage backdrop shown once the vehicle pulls OUT of the bay! */
+      .empty-garage-bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #3c342e 0%, #5c5149 68%, #9e9183 100%);
+        opacity: 0;
+        transition: opacity 0.45s ease;
+        z-index: 7;
+      }
+      .demo-bay.bay-emptied .empty-garage-bg {
+        opacity: 1;
+      }
+
+      .garage-ceiling-lamp {
+        position: absolute;
+        top: 6%;
+        left: 22%;
+        right: 22%;
+        height: 4px;
+        border-radius: 999px;
+        background: #fef9c3;
+        box-shadow: 0 4px 16px 4px rgba(254, 240, 138, 0.65);
+      }
+
+      /* Rolling shutter viewport */
+      .shutter-clip {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      .shutter-door {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        background: rgba(242, 236, 224, 0.9);
+        backdrop-filter: blur(2.4px);
+        border-bottom: 4px solid #5c4b3f;
+        transition: transform 3s cubic-bezier(0.25, 0.1, 0.25, 1);
+        transform: translateY(0%);
+      }
+
+      .shutter-door.open {
+        transform: translateY(-92%);
+      }
+
+      .slat {
+        flex: 1;
+        border-bottom: 1.5px solid rgba(112, 92, 76, 0.38);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .slat-code span {
+        font-family: 'Jua', sans-serif;
+        font-size: clamp(0.5rem, 0.9vw, 0.82rem);
+        color: #4f3d30;
+        background: rgba(255, 252, 245, 0.75);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+
+      .slat-win {
+        gap: 6px;
+        padding: 0 12%;
+      }
+
+      .slat-win i {
+        flex: 1;
+        height: 58%;
+        border: 1.5px solid rgba(92, 74, 60, 0.55);
+        border-radius: 2px;
+        background: rgba(186, 218, 236, 0.22);
+      }
+
+      .opening-badge {
+        position: absolute;
+        top: -24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 25;
+        background: #ef4444;
+        color: #ffffff;
+        font-family: 'Fredoka', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+        border: 1.5px solid #ffffff;
+        white-space: nowrap;
+        display: none;
+      }
+      .demo-bay.is-opening .opening-badge {
+        display: inline-block;
+        animation: blink 0.6s infinite alternate;
+      }
+
+      @keyframes blink {
+        from { opacity: 1; }
+        to { opacity: 0.45; }
+      }
+
+      /* FULL-BODY COURTYARD EMERGING VEHICLES (NEVER CLIPPED — 100% FRONT TO REAR VISIBLE!) */
+      .courtyard-vehicle {
+        position: absolute;
+        z-index: 16;
+        opacity: 0;
+        pointer-events: none;
+        transform-origin: bottom center;
+        transition:
+          left 2.3s cubic-bezier(0.22, 0.85, 0.35, 1),
+          bottom 2.3s cubic-bezier(0.22, 0.85, 0.35, 1),
+          transform 2.3s cubic-bezier(0.22, 0.85, 0.35, 1),
+          opacity 0.4s ease;
+      }
+
+      /* Start position right inside Bay 1 doorway -> drives smoothly out onto sunlit courtyard! */
+      .courtyard-truck {
+        width: 44%;
+        left: 21%;
+        bottom: 18%;
+        transform: translateX(-50%) scale(0.36);
+      }
+      .courtyard-truck.emerged {
+        opacity: 1;
+        left: 41%;
+        bottom: 4%;
+        transform: translateX(-50%) scale(1);
+      }
+
+      /* Start position right inside Bay 3 doorway -> drives smoothly out onto sunlit courtyard! */
+      .courtyard-amb {
+        width: 31%;
+        left: 53%;
+        bottom: 18%;
+        transform: translateX(-50%) scale(0.4);
+      }
+      .courtyard-amb.emerged {
+        opacity: 1;
+        left: 54%;
+        bottom: 5%;
+        transform: translateX(-50%) scale(1);
+      }
+
+      .emerging-vehicle-img {
+        width: 100%;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 8px 14px rgba(40, 24, 10, 0.34));
+      }
+
+      .courtyard-vehicle.emerged .emerging-vehicle-img {
+        animation: engineRumble 0.28s ease-in-out 8;
+      }
+
+      @keyframes engineRumble {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-2.5px); }
+      }
+
+      /* Glowing Emergency Roof Beacons & Headlight Beam */
+      .veh-siren-red,
+      .veh-siren-blue {
+        position: absolute;
+        width: 18%;
+        height: 22%;
+        border-radius: 999px;
+        opacity: 0;
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+      .courtyard-truck .veh-siren-red { top: -2%; left: 64%; background: radial-gradient(circle, rgba(239, 68, 68, 0.95) 0%, transparent 70%); }
+      .courtyard-truck .veh-siren-blue { top: 0%; left: 77%; background: radial-gradient(circle, rgba(59, 130, 246, 0.95) 0%, transparent 70%); }
+
+      .courtyard-amb .veh-siren-red { top: -2%; left: 32%; background: radial-gradient(circle, rgba(239, 68, 68, 0.95) 0%, transparent 70%); }
+      .courtyard-amb .veh-siren-blue { top: -2%; left: 48%; background: radial-gradient(circle, rgba(59, 130, 246, 0.95) 0%, transparent 70%); }
+
+      .courtyard-vehicle.emerged .veh-siren-red {
+        animation: flashA 0.42s infinite;
+      }
+      .courtyard-vehicle.emerged .veh-siren-blue {
+        animation: flashB 0.42s infinite;
+      }
+      @keyframes flashA {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0.08; }
+      }
+      @keyframes flashB {
+        0%, 49% { opacity: 0.08; }
+        50%, 100% { opacity: 1; }
+      }
+
+      .veh-headlight-beam {
+        position: absolute;
+        bottom: 6%;
+        width: 34%;
+        height: 28%;
+        background: radial-gradient(ellipse at center, rgba(254, 240, 138, 0.65) 0%, transparent 72%);
+        opacity: 0;
+        transition: opacity 0.45s ease;
+        pointer-events: none;
+      }
+      .courtyard-truck .veh-headlight-beam { right: -16%; }
+      .courtyard-amb .veh-headlight-beam { left: -16%; }
+
+      .courtyard-vehicle.emerged .veh-headlight-beam {
+        opacity: 1;
+      }
+
+      .veh-ground-shadow {
+        position: absolute;
+        bottom: -2%;
+        left: 6%;
+        right: 4%;
+        height: 16%;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, rgba(35, 22, 12, 0.42) 0%, transparent 75%);
+        z-index: -1;
+      }
+
+      /* Boy inside Demo Stage 3 */
+      .stage3-boy-pos {
+        position: absolute;
+        left: 50%;
+        top: 94%;
+        transform: translate(-50%, -94%);
+        z-index: 20;
+        transition: left 1.25s linear, top 1.25s linear;
+      }
+
+      .stage3-boy-pos .boy-rig {
+        width: clamp(54px, 7.6vw, 80px);
+        height: clamp(112px, 15.8vw, 166px);
+      }
+
+      .callout-banner {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 28;
+        background: rgba(255, 255, 255, 0.94);
+        border: 2.5px solid #f59e0b;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-family: 'Jua', 'Fredoka', sans-serif;
+        font-size: 0.92rem;
+        color: var(--ink);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="top-title">
+          <h1>🎬 3가지 애니메이션 미리보기 (적용 전 확인)</h1>
+          <p>장현빈 · 장태빈 실제 수채화 캐릭터로 움직임을 먼저 확인하고 적용 여부를 결정하세요!</p>
+        </div>
+
+        <div class="top-controls">
+          <div class="char-toggle" role="group" aria-label="캐릭터 선택">
+            <button type="button" class="pill-btn active" id="btnHyunbin" onclick="setChar('hyunbin')">
+              <span class="dot" style="background:#6ba7d6"></span>장현빈
+            </button>
+            <button type="button" class="pill-btn" id="btnTaebin" onclick="setChar('taebin')">
+              <span class="dot" style="background:#76c287"></span>장태빈
+            </button>
+          </div>
+          <button type="button" class="sfx-btn" id="btnSfx" onclick="toggleSfx()">🔊 효과음 ON</button>
+        </div>
+      </header>
+
+      <!-- CARD 1: WALKING ANIMATION -->
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num-badge">1</span> 캐릭터가 이동할 때 걸어가는 애니메이션</h2>
+          <div class="btn-row">
+            <button type="button" class="act-btn" onclick="walkTo(18, 'left')">⬅️ 왼쪽으로 걷기</button>
+            <button type="button" class="act-btn" onclick="walkTo(82, 'right')">➡️ 오른쪽으로 걷기</button>
+            <button type="button" class="act-btn primary" id="btnPatrol" onclick="togglePatrol()">🔄 왕복 걷기</button>
+            <button type="button" class="act-btn" id="btnWalkSlow" onclick="toggleWalkSlow()">🐢 천천히 (0.5x)</button>
+            <button type="button" class="act-btn" onclick="stopWalk()">⏹️ 멈춤</button>
+          </div>
+        </div>
+        <p class="card-desc">양쪽 다리와 팔이 실제로 교차하며 걸어가고, 발걸음에 맞춰 상체 바운스와 작은 먼지 효과가 함께 움직입니다.</p>
+
+        <div class="mini-stage">
+          <div class="mini-stage-clouds"></div>
+          <div class="sidewalk-line"></div>
+          <div class="walk-actor" id="walkActor">
+            <div class="boy-rig state-walking" id="walkRig"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 2: HAND WAVING ANIMATION -->
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num-badge">2</span> 캐릭터가 손을 흔드는 애니메이션</h2>
+          <div class="btn-row">
+            <button type="button" class="act-btn primary" onclick="playWaveOnce()">👋 손 흔들기 (1회)</button>
+            <button type="button" class="act-btn active" id="btnWaveLoop" onclick="toggleWaveLoop()">🔁 계속 흔들기</button>
+            <button type="button" class="act-btn" id="btnWaveSlow" onclick="toggleWaveSlow()">🐢 천천히</button>
+          </div>
+        </div>
+        <p class="card-desc">어깨 관절을 중심으로 실제 수채화 팔이 좌우로 자연스럽게 흔들리며 반짝이 효과와 인사가 함께 나옵니다.</p>
+
+        <div class="mini-stage wave-stage">
+          <div class="mini-stage-clouds"></div>
+          <div class="sidewalk-line"></div>
+          <div class="hi-bubble show" id="hiBubble">Hi! 👋</div>
+          <div class="boy-rig state-waving" id="waveRig"></div>
+        </div>
+      </section>
+
+      <!-- CARD 3: SHUTTER OPEN (3s) + FIRE TRUCK / AMBULANCE DRIVE-OUT -->
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num-badge">3</span> 셔터 가까이 가기 → 셔터 열림(3초) → 소방차·구급차 출동!</h2>
+          <div class="btn-row">
+            <button type="button" class="act-btn primary" onclick="runVehicleDemo('firetruck')">🚒 소방차 출동 보기</button>
+            <button type="button" class="act-btn blue" onclick="runVehicleDemo('ambulance')">🚑 구급차 출동 보기</button>
+            <button type="button" class="act-btn" onclick="resetDemo3()">↺ 처음 상태로</button>
+          </div>
+        </div>
+
+        <div class="phase-bar">
+          <span class="phase-step" id="ph1">1️⃣ 셔터 앞으로 걸어가기</span>
+          <span class="phase-step" id="ph2">2️⃣ 셔터 열림 (3초)</span>
+          <span class="phase-step" id="ph3">3️⃣ 소방차/구급차 출동!</span>
+        </div>
+
+        <div class="station-demo-stage" id="demo3Stage">
+          <img src="/assets/station-siheung.jpg" alt="시흥시청소방서" class="station-demo-bg" />
+
+          <div class="demo-signboard">
+            <span class="demo-sign-119">119</span>
+            <span class="demo-sign-ko">시흥시청소방서</span>
+          </div>
+
+          <div class="callout-banner" id="demo3Banner">버튼을 눌러 셔터 &amp; 출동을 확인해보세요!</div>
+
+          <!-- Bay 1: Fire Truck (시흥-1) -->
+          <div class="demo-bay" id="bay1" style="left:13.8%; width:14.5%;">
+            <div class="opening-badge">⬆️ 3초 열림...</div>
+            <div class="empty-garage-bg"><div class="garage-ceiling-lamp"></div></div>
+            <div class="shutter-clip">
+              <div class="shutter-door" id="shutter1">
+                <div class="slat"></div>
+                <div class="slat"></div>
+                <div class="slat slat-code"><span>시흥-1</span></div>
+                <div class="slat slat-win"><i></i><i></i></div>
+                <div class="slat"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bay 2: Water Tanker (시흥-2, closed decoration) -->
+          <div class="demo-bay" id="bay2" style="left:30.2%; width:14.2%;">
+            <div class="shutter-clip">
+              <div class="shutter-door" id="shutter2">
+                <div class="slat"></div>
+                <div class="slat"></div>
+                <div class="slat slat-code"><span>시흥-2</span></div>
+                <div class="slat slat-win"><i></i><i></i></div>
+                <div class="slat"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bay 3: 119 Ambulance (시흥-3) -->
+          <div class="demo-bay" id="bay3" style="left:46.3%; width:14.2%;">
+            <div class="opening-badge">⬆️ 3초 열림...</div>
+            <div class="empty-garage-bg"><div class="garage-ceiling-lamp"></div></div>
+            <div class="shutter-clip">
+              <div class="shutter-door" id="shutter3">
+                <div class="slat"></div>
+                <div class="slat"></div>
+                <div class="slat slat-code"><span>시흥-3</span></div>
+                <div class="slat slat-win"><i></i><i></i></div>
+                <div class="slat"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bay 4: Rapid Ambulance (시흥-4, closed decoration) -->
+          <div class="demo-bay" id="bay4" style="left:62.3%; width:13.9%;">
+            <div class="shutter-clip">
+              <div class="shutter-door" id="shutter4">
+                <div class="slat"></div>
+                <div class="slat"></div>
+                <div class="slat slat-code"><span>시흥-4</span></div>
+                <div class="slat slat-win"><i></i><i></i></div>
+                <div class="slat"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full-Body Emerging Fire Truck (Complete Front to Rear, Zero Clipping!) -->
+          <div class="courtyard-vehicle courtyard-truck" id="courtyardTruck">
+            <div class="veh-ground-shadow"></div>
+            <div class="veh-headlight-beam"></div>
+            <img src="/preview-assets/preview-firetruck-full.png" alt="펌프 소방차 전체" class="emerging-vehicle-img" />
+            <div class="veh-siren-red"></div>
+            <div class="veh-siren-blue"></div>
+          </div>
+
+          <!-- Full-Body Emerging 119 Ambulance (Complete Front to Rear, Zero Clipping!) -->
+          <div class="courtyard-vehicle courtyard-amb" id="courtyardAmb">
+            <div class="veh-ground-shadow"></div>
+            <div class="veh-headlight-beam"></div>
+            <img src="/preview-assets/preview-ambulance-full.png" alt="119 구급차 전체" class="emerging-vehicle-img" />
+            <div class="veh-siren-red"></div>
+            <div class="veh-siren-blue"></div>
+          </div>
+
+          <!-- Animated Boy in Stage 3 -->
+          <div class="stage3-boy-pos" id="stage3BoyPos">
+            <div class="boy-rig state-idle" id="stage3Rig"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      let currentChar = 'hyunbin';
+      let sfxOn = true;
+      let audioCtx = null;
+
+      function getAudio() {
+        if (!sfxOn) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playSound(kind) {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        if (kind === 'walk') {
+          [0, 0.22, 0.44, 0.66].forEach((off, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(i % 2 === 0 ? 190 : 230, now + off);
+            o.frequency.exponentialRampToValueAtTime(85, now + off + 0.08);
+            g.gain.setValueAtTime(0.1, now + off);
+            g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.09);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(now + off); o.stop(now + off + 0.1);
+          });
+        } else if (kind === 'chime') {
+          [523, 659, 784, 1046].forEach((f, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + i * 0.07);
+            g.gain.setValueAtTime(0.12, now + i * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.28);
+          });
+        } else if (kind === 'shutter') {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          const f = ctx.createBiquadFilter();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(88, now);
+          o.frequency.linearRampToValueAtTime(102, now + 0.4);
+          o.frequency.linearRampToValueAtTime(75, now + 2.9);
+          f.type = 'lowpass'; f.frequency.setValueAtTime(240, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.06, now + 0.15);
+          g.gain.setValueAtTime(0.05, now + 2.6);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 2.95);
+          o.connect(f); f.connect(g); g.connect(ctx.destination);
+          o.start(now); o.stop(now + 3.0);
+        } else if (kind === 'driveout') {
+          // Cheerful horn + soft engine rumble
+          [0, 0.24].forEach((off) => {
+            [277, 349].forEach((freq) => {
+              const o = ctx.createOscillator();
+              const g = ctx.createGain();
+              o.type = 'sawtooth';
+              const f = ctx.createBiquadFilter();
+              f.type = 'lowpass'; f.frequency.setValueAtTime(1000, now + off);
+              o.frequency.setValueAtTime(freq, now + off);
+              g.gain.setValueAtTime(0.07, now + off);
+              g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.2);
+              o.connect(f); f.connect(g); g.connect(ctx.destination);
+              o.start(now + off); o.stop(now + off + 0.22);
+            });
+          });
+          const eng = ctx.createOscillator();
+          const eg = ctx.createGain();
+          eng.type = 'triangle';
+          eng.frequency.setValueAtTime(75, now + 0.2);
+          eng.frequency.linearRampToValueAtTime(125, now + 1.2);
+          eng.frequency.linearRampToValueAtTime(85, now + 2.1);
+          eg.gain.setValueAtTime(0.001, now + 0.2);
+          eg.gain.linearRampToValueAtTime(0.11, now + 0.45);
+          eg.gain.exponentialRampToValueAtTime(0.001, now + 2.15);
+          eng.connect(eg); eg.connect(ctx.destination);
+          eng.start(now + 0.2); eng.stop(now + 2.2);
+        }
+      }
+
+      function renderRigMarkup(prefix) {
+        return `
+          <div class="boy-rig-shadow"></div>
+          <div class="boy-rig-flip">
+            <img class="rig-part part-leg-left"  src="/preview-assets/${prefix}-leg-left.png"  alt="" />
+            <img class="rig-part part-leg-right" src="/preview-assets/${prefix}-leg-right.png" alt="" />
+            <img class="rig-part part-arm-left"  src="/preview-assets/${prefix}-arm-left.png"  alt="" />
+            <img class="rig-part part-arm-wave"  src="/preview-assets/${prefix}-arm-wave.png"  alt="" />
+            <img class="rig-part part-body"      src="/preview-assets/${prefix}-body.png"      alt="" />
+            <div class="dust-puff"></div>
+            <div class="wave-sparkle">✨</div>
+          </div>
+        `;
+      }
+
+      function mountAllRigs() {
+        ['walkRig', 'waveRig', 'stage3Rig'].forEach((id) => {
+          document.getElementById(id).innerHTML = renderRigMarkup(currentChar);
+        });
+      }
+
+      function setChar(id) {
+        currentChar = id;
+        document.getElementById('btnHyunbin').classList.toggle('active', id === 'hyunbin');
+        document.getElementById('btnTaebin').classList.toggle('active', id === 'taebin');
+        mountAllRigs();
+        playSound('chime');
+      }
+
+      function toggleSfx() {
+        sfxOn = !sfxOn;
+        document.getElementById('btnSfx').textContent = sfxOn ? '🔊 효과음 ON' : '🔇 효과음 OFF';
+      }
+
+      /* ===== CARD 1: WALKING DEMO ===== */
+      let patrolTimer = null;
+      let patrolDir = 'right';
+      const walkActor = document.getElementById('walkActor');
+      const walkRig = document.getElementById('walkRig');
+
+      function walkTo(targetPct, dir) {
+        stopPatrol();
+        walkRig.classList.remove('state-idle', 'state-waving');
+        walkRig.classList.add('state-walking');
+        walkRig.classList.toggle('facing-left', dir === 'left');
+        walkActor.style.left = targetPct + '%';
+        playSound('walk');
+        setTimeout(() => {
+          if (!patrolTimer) {
+            walkRig.classList.remove('state-walking');
+            walkRig.classList.add('state-idle');
+          }
+        }, 1450);
+      }
+
+      function stopPatrol() {
+        if (patrolTimer) {
+          clearInterval(patrolTimer);
+          patrolTimer = null;
+        }
+        document.getElementById('btnPatrol').classList.remove('active');
+      }
+
+      function stopWalk() {
+        stopPatrol();
+        walkRig.classList.remove('state-walking');
+        walkRig.classList.add('state-idle');
+      }
+
+      function togglePatrol() {
+        if (patrolTimer) {
+          stopWalk();
+          return;
+        }
+        document.getElementById('btnPatrol').classList.add('active');
+        const step = () => {
+          patrolDir = patrolDir === 'right' ? 'left' : 'right';
+          walkRig.classList.remove('state-idle');
+          walkRig.classList.add('state-walking');
+          walkRig.classList.toggle('facing-left', patrolDir === 'left');
+          walkActor.style.left = patrolDir === 'right' ? '80%' : '20%';
+        };
+        step();
+        patrolTimer = setInterval(step, 1650);
+      }
+
+      function toggleWalkSlow() {
+        walkRig.classList.toggle('slow');
+        document.getElementById('btnWalkSlow').classList.toggle('active');
+      }
+
+      /* ===== CARD 2: WAVING DEMO ===== */
+      const waveRig = document.getElementById('waveRig');
+      const hiBubble = document.getElementById('hiBubble');
+      let waveLoop = true;
+
+      function playWaveOnce() {
+        waveLoop = false;
+        document.getElementById('btnWaveLoop').classList.remove('active');
+        waveRig.classList.remove('state-idle');
+        waveRig.classList.add('state-waving');
+        hiBubble.classList.add('show');
+        playSound('chime');
+        setTimeout(() => {
+          if (!waveLoop) {
+            waveRig.classList.remove('state-waving');
+            waveRig.classList.add('state-idle');
+            hiBubble.classList.remove('show');
+          }
+        }, 1800);
+      }
+
+      function toggleWaveLoop() {
+        waveLoop = !waveLoop;
+        document.getElementById('btnWaveLoop').classList.toggle('active', waveLoop);
+        waveRig.classList.toggle('state-waving', waveLoop);
+        waveRig.classList.toggle('state-idle', !waveLoop);
+        hiBubble.classList.toggle('show', waveLoop);
+      }
+
+      function toggleWaveSlow() {
+        waveRig.classList.toggle('slow');
+        document.getElementById('btnWaveSlow').classList.toggle('active');
+      }
+
+      /* ===== CARD 3: SHUTTER OPEN (3s) + VEHICLE DRIVE-OUT DEMO ===== */
+      let demo3Timers = [];
+      const stage3BoyPos = document.getElementById('stage3BoyPos');
+      const stage3Rig = document.getElementById('stage3Rig');
+      const demo3Banner = document.getElementById('demo3Banner');
+
+      function setPhase(activeIdx) {
+        [1, 2, 3].forEach((n) => {
+          const el = document.getElementById('ph' + n);
+          el.classList.remove('active', 'done');
+          if (n < activeIdx) el.classList.add('done');
+          if (n === activeIdx) el.classList.add('active');
+        });
+      }
+
+      function clearDemo3Timers() {
+        demo3Timers.forEach((t) => clearTimeout(t));
+        demo3Timers = [];
+      }
+
+      function resetDemo3() {
+        clearDemo3Timers();
+        ['bay1', 'bay3'].forEach((id) => {
+          const bay = document.getElementById(id);
+          bay.classList.remove('is-opening', 'bay-emptied');
+        });
+        ['shutter1', 'shutter3'].forEach((id) => {
+          document.getElementById(id).classList.remove('open');
+        });
+        document.getElementById('courtyardTruck').classList.remove('emerged');
+        document.getElementById('courtyardAmb').classList.remove('emerged');
+        stage3BoyPos.style.left = '50%';
+        stage3BoyPos.style.top = '94%';
+        stage3Rig.className = 'boy-rig state-idle';
+        setPhase(0);
+        demo3Banner.textContent = '버튼을 눌러 셔터 & 출동을 확인해보세요!';
+      }
+
+      function runVehicleDemo(kind) {
+        resetDemo3();
+        const isTruck = kind === 'firetruck';
+        const bayEl = document.getElementById(isTruck ? 'bay1' : 'bay3');
+        const shutterEl = document.getElementById(isTruck ? 'shutter1' : 'shutter3');
+        const vehicleEl = document.getElementById(isTruck ? 'courtyardTruck' : 'courtyardAmb');
+
+        // Boy walks first near the shutter bay to open it, then steps aside so the FULL vehicle emerges cleanly!
+        const approachX = isTruck ? 28 : 48;
+        const safeWatchX = isTruck ? 76 : 24;
+        const walkDir = approachX < 50 ? 'left' : 'right';
+
+        // Phase 1: Boy walks over to the shutter bay!
+        setPhase(1);
+        demo3Banner.textContent = isTruck
+          ? '🚶 시흥-1 소방차 셔터 앞으로 이동 중...'
+          : '🚶 시흥-3 구급차 셔터 앞으로 이동 중...';
+        stage3Rig.className = 'boy-rig state-walking' + (walkDir === 'left' ? ' facing-left' : '');
+        stage3BoyPos.style.left = approachX + '%';
+        stage3BoyPos.style.top = '92%';
+        playSound('walk');
+
+        // Phase 2: Boy arrives, waves excitedly, and 3-second rolling shutter opens!
+        demo3Timers.push(setTimeout(() => {
+          setPhase(2);
+          stage3Rig.className = 'boy-rig state-waving';
+          bayEl.classList.add('is-opening');
+          shutterEl.classList.add('open');
+          demo3Banner.textContent = '⬆️ 셔터가 3초 동안 천천히 올라가고 있어요!';
+          playSound('shutter');
+        }, 1250));
+
+        // Boy steps safely aside right before the full vehicle rolls out onto the courtyard!
+        demo3Timers.push(setTimeout(() => {
+          stage3Rig.className = 'boy-rig state-walking' + (safeWatchX < approachX ? ' facing-left' : '');
+          stage3BoyPos.style.left = safeWatchX + '%';
+          stage3BoyPos.style.top = '94%';
+        }, 3600));
+
+        // Phase 3: Shutter finishes opening after 3s -> FULL-BODY vehicle drives cleanly out onto courtyard!
+        demo3Timers.push(setTimeout(() => {
+          setPhase(3);
+          bayEl.classList.remove('is-opening');
+          bayEl.classList.add('bay-emptied');
+          vehicleEl.classList.add('emerged');
+          stage3Rig.className = 'boy-rig state-waving' + (isTruck ? ' facing-left' : '');
+          demo3Banner.textContent = isTruck
+            ? '🚒 와! 빨간 펌프 소방차 전체가 밖으로 나왔어요!'
+            : '🚑 와! 119 구급차 전체가 밖으로 나왔어요!';
+          playSound('driveout');
+        }, 4300));
+
+        // Celebrate after vehicle parks cleanly on the sunlit apron!
+        demo3Timers.push(setTimeout(() => {
+          [1, 2, 3].forEach((n) => {
+            document.getElementById('ph' + n).classList.remove('active');
+            document.getElementById('ph' + n).classList.add('done');
+          });
+          playSound('chime');
+        }, 6700));
+      }
+
+      // Boot
+      mountAllRigs();
+      // Start gentle patrol on Card 1 so user immediately sees walking live!
+      setTimeout(() => togglePatrol(), 400);
+    </script>
+  </body>
+</html>
