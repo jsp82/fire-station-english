@@ -72,7 +72,7 @@ export const AMBULANCE_TYPES: Record<AmbulanceType, VehicleTypeInfo> = {
   standard: {
     id: 'standard',
     category: 'ambulance',
-    nameEn: '119 Standard Ambulance',
+    nameEn: '119 Ambulance',
     nameKo: '일반 119 구급차',
     emoji: '🚑',
     shortDescEn: 'Helps sick or hurt people quickly!',
@@ -95,14 +95,11 @@ export const AMBULANCE_TYPES: Record<AmbulanceType, VehicleTypeInfo> = {
     nameEn: 'Rapid Rescue Ambulance',
     nameKo: '신속 출동 구급차',
     emoji: '🚐',
-    shortDescEn: 'Fast orange-stripe rescue ambulance for narrow streets!',
+    shortDescEn: 'Fast orange rescue ambulance for narrow streets!',
     badgeColor: '#d97706',
     featuredStationId: 'mokgam',
   },
 };
-
-export const FIRE_TRUCK_ORDER: FireTruckType[] = ['pump', 'ladder', 'tanker'];
-export const AMBULANCE_ORDER: AmbulanceType[] = ['standard', 'special', 'rapid'];
 
 export function getVehicleInfo(bay: GarageBayConfig): VehicleTypeInfo {
   if (bay.category === 'firetruck') {
@@ -112,130 +109,317 @@ export function getVehicleInfo(bay: GarageBayConfig): VehicleTypeInfo {
 }
 
 /**
- * 5 Korean Fire Stations — each with a DIFFERENT shutter door count
- * and distinct building structure centered around rolling shutter bays!
+ * 5 Distinct Studio Ghibli Watercolor Korean Fire Stations!
+ * Each signboard, lobby door, and rolling shutter rect is pixel-aligned
+ * to the exact garage openings in its hand-painted 16:9 illustration.
  */
 export const STATIONS: Record<StationId, StationConfig> = {
-  // 1. 시흥시청소방서: 4 Shutter Bays + Right Lobby (Classic Civic Wing)
+  // 1. 시흥시청소방서: 4 Bays + Right Glass Lobby
   siheung: {
     id: 'siheung',
-    nameEn: 'SIHEUNG CITY HALL FIRE STATION',
+    nameEn: 'Siheung City Hall Fire Station',
     nameKo: '시흥시청소방서',
     shortKo: '시흥시청',
-    cityTag: '시흥시청 (셔터 4)',
+    regionKo: '경기 시흥',
+    summaryKo: '셔터 4개 · 펌프차 · 물탱크차 · 구급차 2종',
     badgeEmoji: '🏛️',
     themeColor: '#dc2626',
-    architecture: 'siheung-civic',
-    lobbyPosition: 'right',
-    lobbyXPercent: 86,
-    hoseXPercent: 7,
+    courtyardImage: '/assets/station-siheung.jpg',
+    signboard: { left: 31.2, top: 28.9, width: 37.6, height: 6.3 },
+    lobbyRect: { left: 78.3, top: 61.5, width: 9.2, height: 20.2 },
+    boyStartX: 50,
+    boyGroundY: 94,
     bays: [
-      { id: 'bay-1', bayNumber: 1, codeKo: '시흥-1', category: 'firetruck', vehicleType: 'pump', xCenterPercent: 20 },
-      { id: 'bay-2', bayNumber: 2, codeKo: '시흥-2', category: 'firetruck', vehicleType: 'tanker', xCenterPercent: 36 },
-      { id: 'bay-3', bayNumber: 3, codeKo: '시흥-3', category: 'ambulance', vehicleType: 'standard', xCenterPercent: 52 },
-      { id: 'bay-4', bayNumber: 4, codeKo: '시흥-4', category: 'ambulance', vehicleType: 'rapid', xCenterPercent: 68 },
+      {
+        id: 'bay-1',
+        bayNumber: 1,
+        codeKo: '시흥-1',
+        category: 'firetruck',
+        vehicleType: 'pump',
+        xCenterPercent: 21,
+        shutterRect: { left: 13.8, top: 54.0, width: 14.5, height: 27.6 },
+      },
+      {
+        id: 'bay-2',
+        bayNumber: 2,
+        codeKo: '시흥-2',
+        category: 'firetruck',
+        vehicleType: 'tanker',
+        xCenterPercent: 37.3,
+        shutterRect: { left: 30.2, top: 54.0, width: 14.2, height: 27.6 },
+      },
+      {
+        id: 'bay-3',
+        bayNumber: 3,
+        codeKo: '시흥-3',
+        category: 'ambulance',
+        vehicleType: 'standard',
+        xCenterPercent: 53.4,
+        shutterRect: { left: 46.3, top: 54.0, width: 14.2, height: 27.6 },
+      },
+      {
+        id: 'bay-4',
+        bayNumber: 4,
+        codeKo: '시흥-4',
+        category: 'ambulance',
+        vehicleType: 'rapid',
+        xCenterPercent: 69.2,
+        shutterRect: { left: 62.3, top: 54.0, width: 13.9, height: 27.6 },
+      },
     ],
-    welcomeBubble: 'Siheung · 4 Shutters!',
+    welcomeBubble: 'Siheung Fire Station!',
     welcomeSpeech:
-      'Welcome to Siheung City Hall Fire Station! Walk near a closed shutter to watch it open!',
+      'Welcome to Siheung City Hall Fire Station! Walk near a shutter to watch it open!',
   },
 
-  // 2. 목감소방서: 3 Shutter Bays + Left Lobby + Warm Brick Watchtower
+  // 2. 목감소방서: 3 Large Bays + Left Lobby + Tile-Roof Watchtower
   mokgam: {
     id: 'mokgam',
-    nameEn: 'MOKGAM FIRE STATION',
+    nameEn: 'Mokgam Fire Station',
     nameKo: '목감소방서',
     shortKo: '목감',
-    cityTag: '목감 (셔터 3)',
+    regionKo: '경기 시흥 목감',
+    summaryKo: '셔터 3개 · 한옥 망루 · 물탱크차 · 펌프차 · 구급차',
     badgeEmoji: '🌸',
     themeColor: '#ea580c',
-    architecture: 'mokgam-cozy',
-    lobbyPosition: 'left',
-    lobbyXPercent: 18,
-    hoseXPercent: 92,
+    courtyardImage: '/assets/station-mokgam.jpg',
+    signboard: { left: 32.3, top: 37.8, width: 33.4, height: 10.2 },
+    lobbyRect: { left: 14.6, top: 62.0, width: 13.8, height: 21.6 },
+    boyStartX: 52,
+    boyGroundY: 95,
     bays: [
-      { id: 'bay-1', bayNumber: 1, codeKo: '목감-1', category: 'firetruck', vehicleType: 'tanker', xCenterPercent: 38 },
-      { id: 'bay-2', bayNumber: 2, codeKo: '목감-2', category: 'firetruck', vehicleType: 'pump', xCenterPercent: 58 },
-      { id: 'bay-3', bayNumber: 3, codeKo: '목감-3', category: 'ambulance', vehicleType: 'rapid', xCenterPercent: 78 },
+      {
+        id: 'bay-1',
+        bayNumber: 1,
+        codeKo: '목감-1',
+        category: 'firetruck',
+        vehicleType: 'tanker',
+        xCenterPercent: 39.5,
+        shutterRect: { left: 31.3, top: 54.8, width: 16.4, height: 29.0 },
+      },
+      {
+        id: 'bay-2',
+        bayNumber: 2,
+        codeKo: '목감-2',
+        category: 'firetruck',
+        vehicleType: 'pump',
+        xCenterPercent: 58.4,
+        shutterRect: { left: 50.4, top: 54.8, width: 16.0, height: 29.0 },
+      },
+      {
+        id: 'bay-3',
+        bayNumber: 3,
+        codeKo: '목감-3',
+        category: 'ambulance',
+        vehicleType: 'rapid',
+        xCenterPercent: 76.9,
+        shutterRect: { left: 69.0, top: 54.8, width: 15.8, height: 29.0 },
+      },
     ],
-    welcomeBubble: 'Mokgam · 3 Shutters!',
+    welcomeBubble: 'Mokgam Fire Station!',
     welcomeSpeech:
-      'Welcome to cozy Mokgam Fire Station! There are three big shutters! Walk closer to see inside!',
+      'Welcome to cozy Mokgam Fire Station! There are three big shutters! Say where to go!',
   },
 
-  // 3. 송도소방서: 5 Shutter Bays + Modern Angled Navy/Red Roofline (Inspired by user ref!)
+  // 3. 송도소방서: 5 Modern Bays + Right Lobby + Skyscrapers & Coastal Bridge
   songdo: {
     id: 'songdo',
-    nameEn: 'SONGDO FIRE STATION',
+    nameEn: 'Songdo Fire Station',
     nameKo: '송도소방서',
     shortKo: '송도',
-    cityTag: '송도 (셔터 5)',
+    regionKo: '인천 송도',
+    summaryKo: '셔터 5개 · 고가사다리차 · 펌프차 · 물탱크차 · 구급차 2종',
     badgeEmoji: '🏙️',
     themeColor: '#0284c7',
-    architecture: 'songdo-modern',
-    lobbyPosition: 'right',
-    lobbyXPercent: 90,
-    hoseXPercent: 5,
+    courtyardImage: '/assets/station-songdo.jpg',
+    signboard: { left: 35.8, top: 29.6, width: 29.8, height: 6.4 },
+    lobbyRect: { left: 81.2, top: 61.5, width: 9.8, height: 17.6 },
+    boyStartX: 50,
+    boyGroundY: 94,
     bays: [
-      { id: 'bay-1', bayNumber: 1, codeKo: '송도-1', category: 'firetruck', vehicleType: 'ladder', xCenterPercent: 16 },
-      { id: 'bay-2', bayNumber: 2, codeKo: '송도-2', category: 'firetruck', vehicleType: 'pump', xCenterPercent: 31 },
-      { id: 'bay-3', bayNumber: 3, codeKo: '송도-3', category: 'firetruck', vehicleType: 'tanker', xCenterPercent: 46 },
-      { id: 'bay-4', bayNumber: 4, codeKo: '송도-4', category: 'ambulance', vehicleType: 'special', xCenterPercent: 61 },
-      { id: 'bay-5', bayNumber: 5, codeKo: '송도-5', category: 'ambulance', vehicleType: 'standard', xCenterPercent: 76 },
+      {
+        id: 'bay-1',
+        bayNumber: 1,
+        codeKo: '송도-1',
+        category: 'firetruck',
+        vehicleType: 'ladder',
+        xCenterPercent: 17.8,
+        shutterRect: { left: 11.7, top: 56.2, width: 12.2, height: 22.8 },
+      },
+      {
+        id: 'bay-2',
+        bayNumber: 2,
+        codeKo: '송도-2',
+        category: 'firetruck',
+        vehicleType: 'pump',
+        xCenterPercent: 31.8,
+        shutterRect: { left: 25.8, top: 56.2, width: 12.1, height: 22.8 },
+      },
+      {
+        id: 'bay-3',
+        bayNumber: 3,
+        codeKo: '송도-3',
+        category: 'firetruck',
+        vehicleType: 'tanker',
+        xCenterPercent: 46.0,
+        shutterRect: { left: 40.0, top: 56.2, width: 12.0, height: 22.8 },
+      },
+      {
+        id: 'bay-4',
+        bayNumber: 4,
+        codeKo: '송도-4',
+        category: 'ambulance',
+        vehicleType: 'special',
+        xCenterPercent: 59.9,
+        shutterRect: { left: 53.9, top: 56.2, width: 12.0, height: 22.8 },
+      },
+      {
+        id: 'bay-5',
+        bayNumber: 5,
+        codeKo: '송도-5',
+        category: 'ambulance',
+        vehicleType: 'standard',
+        xCenterPercent: 73.8,
+        shutterRect: { left: 67.9, top: 56.2, width: 11.9, height: 22.8 },
+      },
     ],
-    welcomeBubble: 'Songdo · 5 Shutters!',
+    welcomeBubble: 'Songdo Fire Station!',
     welcomeSpeech:
       'Hello from Songdo Fire Station! Five shutters are lined up! Walk near a door to open it!',
   },
 
-  // 4. 대구달서소방서: 4 Shutter Bays Split (2 Left + Central Main 119 Lobby + 2 Right)
+  // 4. 대구달서소방서: Split 2+2 Bays + Central Grand Lobby + Apsan & 83 Tower
   daegu: {
     id: 'daegu',
-    nameEn: 'DAEGU DALSEO FIRE STATION',
+    nameEn: 'Daegu Dalseo Fire Station',
     nameKo: '대구달서소방서',
     shortKo: '대구달서',
-    cityTag: '대구달서 (2+2)',
+    regionKo: '대구 달서',
+    summaryKo: '셔터 2+2 분할형 · 중앙 현관 · 고가사다리차 · 구급차 2종',
     badgeEmoji: '🗼',
     themeColor: '#d97706',
-    architecture: 'daegu-split',
-    lobbyPosition: 'center',
-    lobbyXPercent: 50,
-    hoseXPercent: 6,
+    courtyardImage: '/assets/station-daegu.jpg',
+    signboard: { left: 38.5, top: 35.6, width: 23.0, height: 6.4 },
+    lobbyRect: { left: 41.2, top: 60.0, width: 17.6, height: 21.5 },
+    boyStartX: 50,
+    boyGroundY: 95,
     bays: [
-      { id: 'bay-1', bayNumber: 1, codeKo: '달서-1', category: 'firetruck', vehicleType: 'ladder', xCenterPercent: 17 },
-      { id: 'bay-2', bayNumber: 2, codeKo: '달서-2', category: 'firetruck', vehicleType: 'pump', xCenterPercent: 33 },
-      { id: 'bay-3', bayNumber: 3, codeKo: '달서-3', category: 'ambulance', vehicleType: 'standard', xCenterPercent: 67 },
-      { id: 'bay-4', bayNumber: 4, codeKo: '달서-4', category: 'ambulance', vehicleType: 'special', xCenterPercent: 83 },
+      {
+        id: 'bay-1',
+        bayNumber: 1,
+        codeKo: '달서-1',
+        category: 'firetruck',
+        vehicleType: 'ladder',
+        xCenterPercent: 15.4,
+        shutterRect: { left: 9.0, top: 58.8, width: 12.8, height: 22.8 },
+      },
+      {
+        id: 'bay-2',
+        bayNumber: 2,
+        codeKo: '달서-2',
+        category: 'firetruck',
+        vehicleType: 'pump',
+        xCenterPercent: 29.9,
+        shutterRect: { left: 23.5, top: 58.8, width: 12.8, height: 22.8 },
+      },
+      {
+        id: 'bay-3',
+        bayNumber: 3,
+        codeKo: '달서-3',
+        category: 'ambulance',
+        vehicleType: 'standard',
+        xCenterPercent: 70.5,
+        shutterRect: { left: 64.2, top: 58.8, width: 12.5, height: 22.8 },
+      },
+      {
+        id: 'bay-4',
+        bayNumber: 4,
+        codeKo: '달서-4',
+        category: 'ambulance',
+        vehicleType: 'special',
+        xCenterPercent: 84.5,
+        shutterRect: { left: 78.2, top: 58.8, width: 12.7, height: 22.8 },
+      },
     ],
-    welcomeBubble: 'Daegu Dalseo · Split!',
+    welcomeBubble: 'Daegu Dalseo Station!',
     welcomeSpeech:
-      'Welcome to Daegu Dalseo Fire Station! Two shutters are on the left, two on the right, and the firefighter door is in the middle!',
+      'Welcome to Daegu Dalseo Fire Station! Two shutters are on the left and two on the right!',
   },
 
-  // 5. 인천강서소방서: 6 Shutter Bays Grand HQ (ALL 3 Fire Trucks + ALL 3 Ambulances!)
+  // 5. 인천강서소방서: 6 Bays Grand HQ (ALL 3 Fire Trucks + ALL 3 Ambulances!)
   incheon: {
     id: 'incheon',
-    nameEn: 'INCHEON GANGSEO FIRE STATION',
+    nameEn: 'Incheon Gangseo Fire Station',
     nameKo: '인천강서소방서',
     shortKo: '인천강서',
-    cityTag: '인천강서 (셔터 6)',
+    regionKo: '인천 강서',
+    summaryKo: '셔터 6개 본부형 · 소방차 3종 & 구급차 3종 모두!',
     badgeEmoji: '✈️',
     themeColor: '#0f766e',
-    architecture: 'incheon-hq',
-    lobbyPosition: 'left',
-    lobbyXPercent: 11,
-    hoseXPercent: 95,
+    courtyardImage: '/assets/station-incheon.jpg',
+    signboard: { left: 31.4, top: 31.0, width: 37.2, height: 7.4 },
+    lobbyRect: { left: 9.0, top: 61.5, width: 10.6, height: 18.0 },
+    boyStartX: 52,
+    boyGroundY: 94,
     bays: [
-      { id: 'bay-1', bayNumber: 1, codeKo: '강서-1', category: 'firetruck', vehicleType: 'ladder', xCenterPercent: 24 },
-      { id: 'bay-2', bayNumber: 2, codeKo: '강서-2', category: 'firetruck', vehicleType: 'pump', xCenterPercent: 37 },
-      { id: 'bay-3', bayNumber: 3, codeKo: '강서-3', category: 'firetruck', vehicleType: 'tanker', xCenterPercent: 50 },
-      { id: 'bay-4', bayNumber: 4, codeKo: '강서-4', category: 'ambulance', vehicleType: 'standard', xCenterPercent: 63 },
-      { id: 'bay-5', bayNumber: 5, codeKo: '강서-5', category: 'ambulance', vehicleType: 'special', xCenterPercent: 76 },
-      { id: 'bay-6', bayNumber: 6, codeKo: '강서-6', category: 'ambulance', vehicleType: 'rapid', xCenterPercent: 89 },
+      {
+        id: 'bay-1',
+        bayNumber: 1,
+        codeKo: '강서-1',
+        category: 'firetruck',
+        vehicleType: 'ladder',
+        xCenterPercent: 26.4,
+        shutterRect: { left: 21.5, top: 57.2, width: 9.8, height: 22.4 },
+      },
+      {
+        id: 'bay-2',
+        bayNumber: 2,
+        codeKo: '강서-2',
+        category: 'firetruck',
+        vehicleType: 'pump',
+        xCenterPercent: 38.1,
+        shutterRect: { left: 33.2, top: 57.2, width: 9.9, height: 22.4 },
+      },
+      {
+        id: 'bay-3',
+        bayNumber: 3,
+        codeKo: '강서-3',
+        category: 'firetruck',
+        vehicleType: 'tanker',
+        xCenterPercent: 50.0,
+        shutterRect: { left: 44.9, top: 57.2, width: 10.1, height: 22.4 },
+      },
+      {
+        id: 'bay-4',
+        bayNumber: 4,
+        codeKo: '강서-4',
+        category: 'ambulance',
+        vehicleType: 'standard',
+        xCenterPercent: 61.8,
+        shutterRect: { left: 56.8, top: 57.2, width: 10.0, height: 22.4 },
+      },
+      {
+        id: 'bay-5',
+        bayNumber: 5,
+        codeKo: '강서-5',
+        category: 'ambulance',
+        vehicleType: 'special',
+        xCenterPercent: 73.5,
+        shutterRect: { left: 68.5, top: 57.2, width: 10.0, height: 22.4 },
+      },
+      {
+        id: 'bay-6',
+        bayNumber: 6,
+        codeKo: '강서-6',
+        category: 'ambulance',
+        vehicleType: 'rapid',
+        xCenterPercent: 85.3,
+        shutterRect: { left: 80.3, top: 57.2, width: 10.0, height: 22.4 },
+      },
     ],
-    welcomeBubble: 'Incheon · 6 Shutters!',
+    welcomeBubble: 'Incheon Gangseo!',
     welcomeSpeech:
-      'Whoa! Incheon Gangseo Fire Station has six huge shutters! All three fire trucks and three ambulances are inside!',
+      'Whoa! Incheon Gangseo Fire Station has six big shutters! All fire trucks and ambulances are here!',
   },
 };
 
@@ -249,18 +433,15 @@ export const STATION_ORDER: StationId[] = [
 
 /**
  * Always returns EXACTLY 3 clear, kid-friendly English example actions
- * tailored to the current fire station, view, active bay, and shutter state!
+ * tailored to the current fire station, view, active bay, and shutter state.
  */
 export function getThreeExampleActions(
-  stationId: StationId,
+  _stationId: StationId,
   view: SceneView,
-  zone: CourtyardZone,
+  _zone: CourtyardZone,
   activeBay: GarageBayConfig | null,
   activeShutterState: ShutterState | null
 ): [SuggestedAction, SuggestedAction, SuggestedAction] {
-  const station = STATIONS[stationId];
-
-  // Inside the Fire Station — Meeting the Firefighter!
   if (view === 'inside-station') {
     return [
       {
@@ -287,7 +468,6 @@ export function getThreeExampleActions(
     ];
   }
 
-  // Inside the Fire Truck Cockpit
   if (view === 'inside-firetruck') {
     return [
       {
@@ -314,7 +494,6 @@ export function getThreeExampleActions(
     ];
   }
 
-  // Inside the 119 Ambulance
   if (view === 'inside-ambulance') {
     return [
       {
@@ -341,7 +520,6 @@ export function getThreeExampleActions(
     ];
   }
 
-  // Courtyard: standing next to an OPEN fire truck bay
   if (activeBay && activeBay.category === 'firetruck' && activeShutterState === 'open') {
     if (activeBay.vehicleType === 'ladder') {
       return [
@@ -362,35 +540,9 @@ export function getThreeExampleActions(
         {
           id: 'go_ambulance',
           english: 'Go to the ambulance!',
-          korean: '구급차 셔터로 걸어가자!',
+          korean: '구급차 셔터로 가자!',
           emoji: '🚑',
           accent: 'blue',
-        },
-      ];
-    }
-
-    if (activeBay.vehicleType === 'tanker') {
-      return [
-        {
-          id: 'check_water_tank',
-          english: 'Check the water tank!',
-          korean: '물탱크를 살펴보자!',
-          emoji: '💧',
-          accent: 'blue',
-        },
-        {
-          id: 'enter_firetruck',
-          english: 'Get in the fire truck!',
-          korean: '소방차에 타보자!',
-          emoji: '🚒',
-          accent: 'red',
-        },
-        {
-          id: 'spray_water',
-          english: 'Spray water!',
-          korean: '물을 뿌려보자!',
-          emoji: '💦',
-          accent: 'emerald',
         },
       ];
     }
@@ -399,7 +551,7 @@ export function getThreeExampleActions(
       {
         id: 'touch_firetruck',
         english: 'Touch the fire truck!',
-        korean: '펌프차를 만져보자!',
+        korean: '소방차를 만져보자!',
         emoji: '✋',
         accent: 'amber',
       },
@@ -411,16 +563,15 @@ export function getThreeExampleActions(
         accent: 'red',
       },
       {
-        id: 'go_ambulance',
-        english: 'Go to the ambulance!',
-        korean: '구급차 셔터로 가자!',
-        emoji: '🚑',
+        id: 'spray_water',
+        english: 'Spray water!',
+        korean: '물을 뿌려보자!',
+        emoji: '💦',
         accent: 'blue',
       },
     ];
   }
 
-  // Courtyard: standing next to an OPEN ambulance bay
   if (activeBay && activeBay.category === 'ambulance' && activeShutterState === 'open') {
     return [
       {
@@ -447,52 +598,23 @@ export function getThreeExampleActions(
     ];
   }
 
-  // Courtyard: standing next to the Hose
-  if (zone === 'hose') {
-    return [
-      {
-        id: 'spray_water',
-        english: 'Spray water!',
-        korean: '소방호스로 물을 뿌려보자!',
-        emoji: '💦',
-        accent: 'blue',
-      },
-      {
-        id: 'go_firetruck',
-        english: 'Go to the fire truck!',
-        korean: '소방차 셔터로 가자!',
-        emoji: '🚒',
-        accent: 'red',
-      },
-      {
-        id: 'enter_station',
-        english: 'Go inside the fire station!',
-        korean: '소방서 안으로 들어가자!',
-        emoji: '🧑‍🚒',
-        accent: 'emerald',
-      },
-    ];
-  }
-
-  // Courtyard Default (Shutters closed — invite child to walk near a shutter!)
-  const secondBayNum = Math.min(2, station.bays.length);
   return [
     {
       id: 'go_firetruck',
       english: 'Go to the fire truck!',
-      korean: '소방차 셔터 앞으로 걸어가기!',
+      korean: '소방차 셔터로 걸어가기!',
       emoji: '🚒',
       accent: 'red',
     },
     {
       id: 'go_ambulance',
       english: 'Go to the ambulance!',
-      korean: '구급차 셔터 앞으로 걸어가기!',
+      korean: '구급차 셔터로 걸어가기!',
       emoji: '🚑',
       accent: 'blue',
     },
     {
-      id: secondBayNum === 2 ? 'enter_station' : 'enter_station',
+      id: 'enter_station',
       english: 'Go inside the fire station!',
       korean: '소방관님 만나러 들어가기!',
       emoji: '🧑‍🚒',

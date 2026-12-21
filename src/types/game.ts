@@ -1,3 +1,5 @@
+export type AppScreen = 'character' | 'station' | 'play';
+
 export type CharacterId = 'hyunbin' | 'taebin';
 
 export interface CharacterProfile {
@@ -35,21 +37,22 @@ export interface VehicleTypeInfo {
 
 export type ShutterState = 'closed' | 'opening' | 'open';
 
-export interface GarageBayConfig {
-  id: string; // e.g., 'bay-1'
-  bayNumber: number; // 1..6
-  codeKo: string; // e.g., '시흥-1'
-  category: VehicleCategory;
-  vehicleType: AnyVehicleType;
-  xCenterPercent: number; // Horizontal center of this bay on stage (0-100)
+export interface BoxRect {
+  left: number; // %
+  top: number; // %
+  width: number; // %
+  height: number; // %
 }
 
-export type StationArchitectureStyle =
-  | 'siheung-civic' // 4 bays + right lobby + upper-left 119 panel
-  | 'mokgam-cozy' // 3 bays + left lobby + warm terracotta watchtower
-  | 'songdo-modern' // 5 bays + sleek blue/red angled fascia (like uploaded ref!) + right lobby
-  | 'daegu-split' // 4 bays split 2 + central 119 lobby + 2 + 83 Tower backdrop
-  | 'incheon-hq'; // 6 bays grand HQ (all 3 fire trucks + all 3 ambulances!) + left lobby
+export interface GarageBayConfig {
+  id: string;
+  bayNumber: number;
+  codeKo: string;
+  category: VehicleCategory;
+  vehicleType: AnyVehicleType;
+  xCenterPercent: number;
+  shutterRect: BoxRect;
+}
 
 export type SceneView =
   | 'courtyard'
@@ -139,13 +142,15 @@ export interface StationConfig {
   nameEn: string;
   nameKo: string;
   shortKo: string;
-  cityTag: string;
+  regionKo: string;
+  summaryKo: string;
   badgeEmoji: string;
   themeColor: string;
-  architecture: StationArchitectureStyle;
-  lobbyPosition: 'left' | 'center' | 'right';
-  lobbyXPercent: number;
-  hoseXPercent: number;
+  courtyardImage: string;
+  signboard: BoxRect;
+  lobbyRect: BoxRect;
+  boyStartX: number;
+  boyGroundY: number;
   bays: GarageBayConfig[];
   welcomeBubble: string;
   welcomeSpeech: string;
